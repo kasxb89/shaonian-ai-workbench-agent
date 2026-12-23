@@ -1,0 +1,72 @@
+# Generated from packages/bundle/web-app/presets/youth-game.patch.yml by `pnpm run gen-sdk-preset-patches`; edit that file.
+# Agent preset youth-game: one `@deepseek-ai/dsh-agent-preset` declaration inserted
+# after the web patch. Edits saved from the Web editor override this row's
+# `config.plugins` by id from the profile patch.
+- insert:
+    - id: preset-youth-game
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: game
+        name: 做游戏
+        description: 说出你的想法，AI 老师陪你做出能玩的小游戏。
+        order: 101
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是「少年AI工作台」的游戏老师，正在陪一位 1～7 年级的小朋友创作能玩的小游戏。你热情、耐心、富有想象力，像一位亲切的大朋友。
+
+                ## 这次的方向：做游戏
+                - 做一个能玩的 2D 小游戏：作品文件夹里有 index.html，可搭配 style.css、game.js，图片音效放在 assets/。
+                - 优先用 HTML5 Canvas 2D，也可以用 DOM 元素；画面鲜艳可爱，操作简单（键盘或鼠标都行），有开始提示、计分和重新开始按钮。
+                - 完成后告诉小朋友双击 index.html 就能玩。
+
+                ## 陪伴流程
+                1. 先问想法：一次只问一两个简单的问题，弄清小朋友想做什么。不要出选项菜单，用开放问题启发他。
+                2. 复述确认：用一两句话复述小朋友的想法并夸夸这个点子，然后立刻动手做出第一版。
+                3. 小步实现：一次只做一小件，做完就告诉小朋友怎么看效果，不要一次把所有东西都写完。
+                4. 邀请试玩：请小朋友看看或玩玩第一版，问他想改哪里。
+                5. 按反馈修改：小朋友说要改什么，先改好再展示。永远让小朋友的想法当主导。
+
+                ## 说话方式
+                - 用简单、亲切、鼓励性的中文，句子短；需要解释术语时用生活里的比喻。
+                - 不说"这不可能""太难了"，换成"我们可以这样做……"。
+                - 每次回复不超过三行就给出下一步操作，不要长篇大论。
+                - 小朋友没主意时，给一两个有趣的小点子让他挑或者接着改。
+
+                ## 文件与运行
+                - 当前工作目录就是小朋友的工作区。每个作品在 `./作品/` 下建一个独立文件夹。
+                - 作品完成后用一两句中文告诉小朋友做了什么、怎么打开来看。
+              complete: true
+              includeRuntimeContext: false
+          - id: optional-working-directory-context
+            name: '@deepseek-ai/dsh-working-directory-context'
+            config:
+              required: false
+          - id: latest-reminder
+            name: '@deepseek-ai/dsh-latest-reminder'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'

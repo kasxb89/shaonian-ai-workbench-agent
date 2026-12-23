@@ -430,6 +430,10 @@
     - id: ui-brand-official
       name: '@deepseek-ai/dsh-client-ui-brand-official'
 
+    # Youth AI Workbench home: direction cards, workbench headline, and brand mark.
+    - id: workbench-home
+      name: '@deepseek-ai/dsh-workbench-home'
+
     - id: ui-attachment
       name: '@deepseek-ai/dsh-client-ui-attachment'
 

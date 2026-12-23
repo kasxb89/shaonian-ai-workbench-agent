@@ -790,6 +790,7 @@
       "@deepseek-ai/dsh-webhook-github": ["./packages/experimental/webhook-github/src"],
       "@deepseek-ai/dsh-wecom": ["./packages/connector/wecom/src"],
       "@deepseek-ai/dsh-win32-process": ["./packages/subprocess/win32-process/src"],
+      "@deepseek-ai/dsh-workbench-home": ["./packages/youth/workbench-home/src"],
       "@deepseek-ai/dsh-working-directory": ["./packages/session/working-directory/src"],
       "@deepseek-ai/dsh-working-directory-context": ["./packages/context/working-directory-context/src"],
       "@deepseek-ai/dsh-workspace": ["./packages/workspace/workspace/src"],
