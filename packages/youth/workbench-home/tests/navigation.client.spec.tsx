@@ -3,11 +3,11 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { WorkbenchCreate, WorkbenchNavigation, WorkbenchSidebarName } from '../src/client/WorkbenchBrand.tsx'
-import { navZh } from '../src/client/nav-locale.ts'
+import { zh } from '../src/client/locales.ts'
 
 afterEach(cleanup)
 
-const labels = new Map(Object.entries(navZh))
+const labels = new Map(Object.entries(zh))
 const t = (key: string) => labels.get(key) ?? key
 const button = (name: string) => screen.getByRole('button', { name })
 
@@ -17,6 +17,12 @@ function mountNavigation(wide = true, canCreate = true) {
     onExample: vi.fn(),
     onHome: vi.fn(),
     onDirections: vi.fn(),
+    refreshWorks: vi.fn(),
+    runWork: vi.fn(),
+    continueWork: vi.fn(),
+    renameWork: vi.fn().mockResolvedValue(null),
+    removeWork: vi.fn().mockResolvedValue(null),
+    toggleWorkFavorite: vi.fn(),
   }
   render(
     <>
@@ -28,6 +34,7 @@ function mountNavigation(wide = true, canCreate = true) {
         useRemoteAccess={() => canCreate}
         useDirections={select => select(false)}
         useExample={select => select('wave')}
+        useWorks={select => select({ phase: 'ready', works: [] })}
       >
         <button type="button">Saved project</button>
       </WorkbenchNavigation>
@@ -43,13 +50,22 @@ it('distinguishes examples from projects and retains the workspace browser while
   expect(button('声波实验').getAttribute('aria-current')).toBe('true')
   expect(screen.queryByRole('button', { name: 'Saved project' })).toBeNull()
   fireEvent.click(button('我的作品'))
+  expect(actions.refreshWorks).toHaveBeenCalledTimes(1)
   expect(actions.closeDrawer).not.toHaveBeenCalled()
+  expect(screen.getByRole('tablist', { name: '我的作品视图' })).toBeTruthy()
+  expect(screen.getByRole('tab', { name: '作品' }).getAttribute('aria-selected')).toBe('true')
+  expect(screen.queryByRole('button', { name: 'Saved project' })).toBeNull()
+  fireEvent.click(screen.getByRole('tab', { name: '会话' }))
   const project = button('Saved project')
+  fireEvent.click(screen.getByRole('tab', { name: '作品' }))
+  expect(actions.refreshWorks).toHaveBeenCalledTimes(2)
+  fireEvent.click(screen.getByRole('tab', { name: '会话' }))
   expect(screen.queryByRole('region', { name: '示例作品' })).toBeNull()
   fireEvent.click(button('工作台'))
   expect(actions.onHome).toHaveBeenCalledOnce()
   expect(actions.closeDrawer).toHaveBeenCalledOnce()
   fireEvent.click(button('我的作品'))
+  expect(actions.refreshWorks).toHaveBeenCalledTimes(3)
   expect(button('Saved project')).toBe(project)
   fireEvent.click(button('全部方向'))
   expect(actions.onDirections).toHaveBeenCalledOnce()
@@ -69,16 +85,16 @@ it.each([[false, true], [true, false]])('keeps projects reachable for wide=%s an
   expect(screen.queryByRole('navigation')).toBeNull()
 })
 
-it('opens activities for a new creation and keeps the original rail shortcut', () => {
-  const onDirections = vi.fn()
+it('opens the conversation home for a new creation and keeps the original rail shortcut', () => {
+  const onHome = vi.fn()
   const row = (wide: boolean) => (
-    <WorkbenchCreate wide={wide} t={t} onDirections={onDirections}>
+    <WorkbenchCreate wide={wide} t={t} onHome={onHome}>
       <button type="button">New session</button>
     </WorkbenchCreate>
   )
   const view = render(row(true))
   fireEvent.click(button('新创作'))
-  expect(onDirections).toHaveBeenCalledOnce()
+  expect(onHome).toHaveBeenCalledOnce()
   view.rerender(row(false))
   expect(button('New session')).toBeTruthy()
   expect(screen.queryByRole('button', { name: '新创作' })).toBeNull()

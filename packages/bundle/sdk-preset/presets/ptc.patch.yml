@@ -12,7 +12,7 @@
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
-              prefix: You are a coding agent powered by the {{model}} model.
+              prefix: You are a coding agent at 少年 AI 工作台, powered by the {{model}} model.
           - id: progress-updates
             name: '@deepseek-ai/dsh-progress-updates'
           - id: agent-instructions

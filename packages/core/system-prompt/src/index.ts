@@ -537,7 +537,7 @@ export class SystemPrompt extends Service {
     this.section({
       name: 'harness:identity',
       order: this.getSectionOrder('HARNESS_IDENTITY'),
-      text: () => config.includeHarnessIdentity.get() ? 'You are an AI agent powered by DeepSeek Harness.' : '',
+      text: () => config.includeHarnessIdentity.get() ? 'You are an AI agent powered by 少年 AI 工作台.' : '',
     })
     this.section({
       name: PERSONA_PREFIX_SECTION,

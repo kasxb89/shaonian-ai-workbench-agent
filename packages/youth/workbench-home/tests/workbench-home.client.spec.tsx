@@ -13,15 +13,27 @@ const t = (key: string, params?: Record<string, unknown>) =>
   (labels.get(key) ?? key).replace(/\{(\w+)\}/g, (_match, name: string) => String(params?.[name]))
 const button = (name: string) => screen.getByRole('button', { name })
 
-function mount(example: Example, directions = false) {
+function mount(example: Example, directions = false, stepsActive = false, greeting = false) {
   const actions = {
     chooseDirection: vi.fn<ActivityActions['chooseDirection']>().mockResolvedValue(null),
     closeDirections: vi.fn(),
     openDirections: vi.fn(),
+    prepareExample: vi.fn<ActivityActions['prepareExample']>().mockResolvedValue(null),
     showExample: vi.fn(),
     toggleFavorite: vi.fn(),
   }
-  render(<WorkbenchHome t={t} favorites={['math']} startRunning={false} example={example} directions={directions} {...actions} />)
+  render(
+    <WorkbenchHome
+      t={t}
+      favorites={['math']}
+      startRunning={false}
+      example={example}
+      directions={directions}
+      greeting={greeting}
+      stepsActive={stepsActive}
+      {...actions}
+    />,
+  )
   return actions
 }
 
@@ -118,5 +130,43 @@ it('uses a project-specific starter for a new activity', async () => {
   const actions = mount('english')
   fireEvent.click(button('参考示例创作'))
   await waitFor(() => { expect(screen.queryByRole('status')).toBeNull() })
+  expect(actions.prepareExample).toHaveBeenCalledWith('english')
   expect(actions.chooseDirection).toHaveBeenCalledWith('english', zh['english.starter'])
+})
+
+it('drafts from the written example starter page when the host provides one', async () => {
+  const actions = mount('english')
+  actions.prepareExample.mockResolvedValueOnce('示例/english/index.html')
+  fireEvent.click(button('参考示例创作'))
+  await waitFor(() => { expect(screen.queryByRole('status')).toBeNull() })
+  expect(actions.chooseDirection).toHaveBeenCalledWith('english', zh['gallery.starterDraft'].replace('{path}', '示例/english/index.html'))
+})
+
+it('hides the idea chips while the creation steps bar is active', () => {
+  mount('english', false, true)
+  expect(screen.queryByRole('button', { name: '参考示例创作' })).toBeNull()
+  expect(screen.getByRole('button', { name: '运行' })).toBeTruthy()
+})
+
+it('opens a clean conversation home with a few prompts instead of the example preview', async () => {
+  const actions = mount('moon', false, false, true)
+  expect(screen.getByRole('region', { name: zh['home.region'] })).toBeTruthy()
+  expect(screen.getByRole('heading', { name: zh['home.headline'] })).toBeTruthy()
+  expect(screen.queryByRole('button', { name: '运行' })).toBeNull()
+  expect(screen.queryAllByRole('article')).toHaveLength(0)
+  fireEvent.click(button(zh['home.browse']))
+  expect(actions.openDirections).toHaveBeenCalledOnce()
+  fireEvent.click(button(zh['home.prompt.web']))
+  fireEvent.click(button(zh['home.prompt.web']))
+  expect(actions.chooseDirection).toHaveBeenCalledExactlyOnceWith('web', zh['web.opener'])
+  await waitFor(() => { expect(actions.showExample).toHaveBeenCalledWith('moon', false) })
+  expect(screen.queryByRole('status')).toBeNull()
+})
+
+it('shows the failure status on the clean home when a direction cannot start', async () => {
+  const actions = mount('moon', false, false, true)
+  actions.chooseDirection.mockResolvedValueOnce('workspace')
+  fireEvent.click(button(zh['home.prompt.story']))
+  expect(await screen.findByText(zh.workspace)).toBeTruthy()
+  expect(actions.showExample).not.toHaveBeenCalled()
 })

@@ -17,7 +17,7 @@
 - id: system-prompt
   config:
     personaPrefix: >-
-      You are a coding agent powered by the {{model}} model.
+      You are a coding agent at 少年 AI 工作台, powered by the {{model}} model.
 
 # Full-text session search is opt-in (the base row's `openAt: never`). This
 # restatement keeps the Web values on one ephemeral in-memory index; a
@@ -433,6 +433,10 @@
     # Youth AI Workbench home: direction cards, workbench headline, and brand mark.
     - id: workbench-home
       name: '@deepseek-ai/dsh-workbench-home'
+
+    # Youth AI Workbench works gallery host: list, rename and remove works; import example starters.
+    - id: workbench-works
+      name: '@deepseek-ai/dsh-workbench-works'
 
     - id: ui-attachment
       name: '@deepseek-ai/dsh-client-ui-attachment'

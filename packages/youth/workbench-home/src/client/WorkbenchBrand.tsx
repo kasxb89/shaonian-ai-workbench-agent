@@ -7,6 +7,8 @@ import {
 import type { SidebarBrandMarkOwnerProps } from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { WORKBENCH_DIRECTIONS, type Example } from './directions.ts'
+import { WorksGallery } from './WorksGallery.tsx'
+import type { WorkCard, WorksFailure, WorksState } from './works-store.ts'
 import css from './WorkbenchBrand.module.css'
 
 /** Navigation actions shared with the home screen and its example picker. */
@@ -14,14 +16,24 @@ export interface WorkbenchNavigationInjected {
   onHome: () => void
   onDirections: () => void
   onExample: (id: Example) => void
-  hooks: { example: ObservableSnapshot<Example>; directions: ObservableSnapshot<boolean> }
+  refreshWorks: () => void
+  runWork: (work: WorkCard) => void
+  continueWork: (work: WorkCard) => void
+  renameWork: (folder: string, name: string) => Promise<WorksFailure | null>
+  removeWork: (folder: string) => Promise<WorksFailure | null>
+  toggleWorkFavorite: (folder: string) => void
+  hooks: {
+    example: ObservableSnapshot<Example>
+    directions: ObservableSnapshot<boolean>
+    works: ObservableSnapshot<WorksState>
+  }
 }
 
 type Layer = PropsLocale<'workbench'> & { children: ReactNode }
 type NavigationProps = Pick<PropsRuntime<'sidebar.workbench'>, 'wide' | 'closeDrawer' | 'useRemoteAccess'>
   & Layer & InjectFace<WorkbenchNavigationInjected>
 type CreateProps = Pick<PropsRuntime<'sidebar.session.action'>, 'wide'>
-  & Layer & Pick<WorkbenchNavigationInjected, 'onDirections'>
+  & Layer & Pick<WorkbenchNavigationInjected, 'onHome'>
 
 /**
  * Decorative workbench emblem for the sidebar and headline.
@@ -47,16 +59,16 @@ export function WorkbenchSidebarName({ t }: PropsLocale<'workbench'>) {
 }
 
 /**
- * Open the activity picker from the permission-gated New Session row.
- * @param props - Original rail control and the shared activity picker action.
+ * Open the clean conversation home from the permission-gated New Session row.
+ * @param props - Original rail control and the shared conversation home action.
  * @returns A labeled workbench button or the original narrow control.
  */
 export function WorkbenchCreate({
-  wide, children, onDirections, t,
+  wide, children, onHome, t,
 }: CreateProps) {
   if (!wide) return children
   return (
-    <button type="button" className={css.create} onClick={onDirections}>
+    <button type="button" className={css.create} onClick={onHome}>
       <IconPlusOutlineMedium size={21} />
       {t('nav.create')}
     </button>
@@ -69,14 +81,17 @@ export function WorkbenchCreate({
  * @returns The workbench navigation and original project browser.
  */
 export function WorkbenchNavigation({
-  wide, closeDrawer, children, onHome, onDirections, onExample, useExample, useDirections, useRemoteAccess, t,
+  wide, closeDrawer, children, onHome, onDirections, onExample, useExample, useDirections, useWorks,
+  refreshWorks, runWork, continueWork, renameWork, removeWork, toggleWorkFavorite, useRemoteAccess, t,
 }: NavigationProps) {
   const canCreate = useRemoteAccess('session/create')
   const example = useExample(id => id)
   const gallery = useDirections(value => value)
   const [projectsOpen, setProjectsOpen] = useState(false)
+  const [projectsView, setProjectsView] = useState<'works' | 'sessions'>('works')
   const projectsId = useId()
   const showProjects = projectsOpen || !canCreate
+  const showWorkViews = wide && canCreate
   const openHome = (action: () => void) => {
     setProjectsOpen(false)
     closeDrawer()
@@ -96,7 +111,10 @@ export function WorkbenchNavigation({
             className={css.link}
             aria-expanded={showProjects}
             aria-controls={projectsId}
-            onClick={() => { setProjectsOpen(open => !open) }}
+            onClick={() => {
+              if (!projectsOpen) refreshWorks()
+              setProjectsOpen(open => !open)
+            }}
           >
             <IconLayersOutlineRegular size={20} />
             {t('nav.projects')}
@@ -124,7 +142,30 @@ export function WorkbenchNavigation({
           )}
         </nav>
       )}
-      <div id={projectsId} className={css.projects} hidden={wide && !showProjects}>{children}</div>
+      {showWorkViews && showProjects && (
+        <div className={css.projectTabs} role="tablist" aria-label={t('works.tabsLabel')}>
+          <button type="button" role="tab" aria-selected={projectsView === 'works'} onClick={() => { setProjectsView('works'); refreshWorks() }}>
+            {t('works.tab')}
+          </button>
+          <button type="button" role="tab" aria-selected={projectsView === 'sessions'} onClick={() => { setProjectsView('sessions') }}>
+            {t('works.tabSessions')}
+          </button>
+        </div>
+      )}
+      {showWorkViews && showProjects && projectsView === 'works' && (
+        <WorksGallery
+          useWorks={useWorks}
+          refresh={refreshWorks}
+          run={runWork}
+          continueWork={continueWork}
+          rename={renameWork}
+          remove={removeWork}
+          toggleFavorite={toggleWorkFavorite}
+          openDirections={onDirections}
+          t={t}
+        />
+      )}
+      <div id={projectsId} className={css.projects} hidden={showWorkViews && (!showProjects || projectsView === 'works')}>{children}</div>
     </>
   )
 }

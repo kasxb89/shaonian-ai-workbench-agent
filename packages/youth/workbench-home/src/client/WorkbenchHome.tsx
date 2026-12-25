@@ -20,6 +20,13 @@ const ideas = {
   maze: ['keys', 'time'],
 } as const
 
+const CALM_PROMPTS = [
+  { id: 'web', label: 'home.prompt.web' },
+  { id: 'story', label: 'home.prompt.story' },
+  { id: 'game', label: 'home.prompt.game' },
+  { id: 'assistant', label: 'home.prompt.assistant' },
+] as const
+
 type Problem = 'workspace' | 'failed' | 'blocked'
 type Locale = PropsLocale<'workbench'>
 
@@ -30,13 +37,19 @@ export interface ActivityActions {
   showExample: (id: Example, run: boolean) => void
   toggleFavorite: (id: Direction) => void
   chooseDirection: (preset: Direction, prompt: string) => Promise<Problem | null>
+  /** Write the direction's starter page into the workspace; resolves its relative path or null. */
+  prepareExample: (example: Example) => Promise<string | null>
 }
 
 type Props = Locale & ActivityActions & {
   example: Example
   directions: boolean
+  /** Whether the clean conversation home replaces the selected example preview. */
+  greeting: boolean
   startRunning: boolean
   favorites: readonly Direction[]
+  /** Whether the main Session already runs the creation steps bar. */
+  stepsActive: boolean
 }
 
 function Moon({ running, t }: Locale & { running: boolean }) {
@@ -160,7 +173,8 @@ function Preview({ item, startRunning, openDirections, t }: Locale & Pick<Props,
  * @returns The gallery or the current project above the composer.
  */
 export function WorkbenchHome({
-  example, directions, startRunning, favorites, toggleFavorite, showExample, closeDirections, openDirections, chooseDirection, t,
+  example, directions, greeting, startRunning, favorites, toggleFavorite, showExample, closeDirections, openDirections, chooseDirection,
+  prepareExample, stepsActive, t,
 }: Props) {
   const [status, setStatus] = useState<Problem | 'pending' | null>(null)
   const pending = status === 'pending'
@@ -170,8 +184,17 @@ export function WorkbenchHome({
     setStatus('pending')
     const problem = await chooseDirection(item.id, prompt).catch(() => 'failed' as const)
     setStatus(problem)
+    if (problem === null && (directions || greeting)) showExample(item.example, false)
+  }, [pending, chooseDirection, directions, greeting, showExample])
+  const pickStarter = useCallback(async (item: Activity) => {
+    if (pending) return
+    setStatus('pending')
+    const path = await prepareExample(item.example).catch(() => null)
+    const prompt = path === null ? t(`${item.id}.starter`) : t('gallery.starterDraft', { path })
+    const problem = await chooseDirection(item.id, prompt).catch(() => 'failed' as const)
+    setStatus(problem)
     if (problem === null && directions) showExample(item.example, false)
-  }, [pending, chooseDirection, directions, showExample])
+  }, [pending, prepareExample, chooseDirection, directions, showExample, t])
   const preview = useCallback((item: Activity) => { showExample(item.example, true) }, [showExample])
   const createProject = useCallback((item: Activity) => { void pick(item, t(`${item.id}.opener`)) }, [pick, t])
   if (!project) return null
@@ -188,38 +211,67 @@ export function WorkbenchHome({
         close={closeDirections}
         t={t}
       />
-      {!directions && (
-        <>
-          <Preview key={example} item={project} startRunning={startRunning} openDirections={openDirections} t={t} />
-          <div className={css.ideas}>
-            {example === 'moon' || example === 'wave' || example === 'maze' ? (
-              <>
-                <h2><WorkbenchSidebarMark size={31} />{t(`${example}.question`)}</h2>
-                {ideas[example].map(idea => (
+      {!directions && (greeting ? (
+        <section className={css.calm} aria-label={t('home.region')}>
+          <div className={css.calmInner}>
+            <span className={css.calmEyebrow}><WorkbenchSidebarMark size={26} />{t('home.eyebrow')}</span>
+            <h1>{t('home.headline')}</h1>
+            <p className={css.calmSub}>{t('home.subhead')}</p>
+            <div className={css.calmChips} role="group" aria-label={t('home.prompts')}>
+              {CALM_PROMPTS.map((entry) => {
+                const item = WORKBENCH_DIRECTIONS.find(direction => direction.id === entry.id)
+                if (item === undefined) return null
+                return (
                   <button
-                    key={idea}
+                    key={entry.id}
                     type="button"
                     disabled={pending}
-                    onClick={() => { void pick(project, t(`${idea}.draft`)) }}
+                    onClick={() => { void pick(item, t(`${entry.id}.opener`)) }}
                   >
-                    {t(`${idea}.label`)}
+                    {t(entry.label)}
                   </button>
-                ))}
-              </>
-            ) : (
-              <>
-                <h2><WorkbenchSidebarMark size={31} />{t('gallery.question')}</h2>
-                <button type="button" disabled={pending} onClick={() => { void pick(project, t(`${project.id}.starter`)) }}>
-                  {t('gallery.starter')}
-                </button>
-                <button type="button" disabled={pending} onClick={() => { void pick(project, t(`${project.id}.opener`)) }}>
-                  {t('gallery.fresh')}
-                </button>
-              </>
-            )}
+                )
+              })}
+            </div>
+            <button type="button" className={css.calmBrowse} onClick={openDirections}>
+              {t('home.browse')}<span aria-hidden="true"> →</span>
+            </button>
           </div>
+        </section>
+      ) : (
+        <>
+          <Preview key={example} item={project} startRunning={startRunning} openDirections={openDirections} t={t} />
+          {!stepsActive && (
+            <div className={css.ideas}>
+              {example === 'moon' || example === 'wave' || example === 'maze' ? (
+                <>
+                  <h2><WorkbenchSidebarMark size={31} />{t(`${example}.question`)}</h2>
+                  {ideas[example].map(idea => (
+                    <button
+                      key={idea}
+                      type="button"
+                      disabled={pending}
+                      onClick={() => { void pick(project, t(`${idea}.draft`)) }}
+                    >
+                      {t(`${idea}.label`)}
+                    </button>
+                  ))}
+                </>
+              ) : (
+                <>
+                  <h2><WorkbenchSidebarMark size={31} />{t('gallery.question')}</h2>
+                  <button type="button" disabled={pending} onClick={() => { void pickStarter(project) }}>
+                    {t('gallery.starter')}
+                  </button>
+                  <button type="button" disabled={pending} onClick={() => { void pick(project, t(`${project.id}.opener`)) }}>
+                    {t('gallery.fresh')}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </>
-      )}
+      ))}
       {status !== null && <p className={css.status} role="status">{t(status)}</p>}
     </section>
   )

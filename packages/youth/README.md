@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The youth group adds interactive examples, an activity picker and project navigation to the Harness browser interface. The agent loop, tools and session model stay in their owning groups.
+The youth group adds interactive examples, an activity picker, a works gallery with editable starter examples and project navigation to the Harness browser interface. The agent loop, tools and session model stay in their owning groups.
 
 ## Table of Contents
 
@@ -21,7 +21,8 @@ The youth group adds interactive examples, an activity picker and project naviga
 
 | Package | Role |
 |---|---|
-| [`workbench-home`](workbench-home/README.md) | Workbench home, sidebar navigation and editable draft starters |
+| [`workbench-home`](workbench-home/README.md) | Workbench home, works gallery, creation steps, sidebar navigation and editable draft starters |
+| [`workbench-works`](workbench-works/README.md) | Host works gallery Remote service: list, rename, delete works and import starter examples |
 
 <a id="dev-note"></a>
 ## Dev Note

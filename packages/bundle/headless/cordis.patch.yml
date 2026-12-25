@@ -9,7 +9,7 @@
 - id: system-prompt
   config:
     personaPrefix: >-
-      You are a coding agent powered by the {{model}} model.
+      You are a coding agent at 少年 AI 工作台, powered by the {{model}} model.
 
 # Session adoption reads the registry's projection. An earlier bundle may supply its default.
 - id: agent-preset-registry

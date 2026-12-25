@@ -1,0 +1,80 @@
+/** JSON-safe inputs and results of the workbench works gallery Remote namespace. */
+import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import type {} from '@deepseek-ai/dsh-typert-protocol'
+
+declare module '@deepseek-ai/dsh-typert-protocol' {
+  interface RemoteErrorDetailsMap {
+    /** The Session holds no resolvable workspace root. */
+    'workbench-works/no-workspace': { readonly sessionId: string }
+    /** The requested work folder is not a direct child of the works directory. */
+    'workbench-works/not-found': { readonly folder: string }
+    /** The proposed name is blank, too long, or carries a path separator or reserved character. */
+    'workbench-works/invalid-name': { readonly name: string }
+    /** Another work folder already uses the proposed name. */
+    'workbench-works/name-taken': { readonly name: string }
+    /** The example id is not one of the shipped starter examples. */
+    'workbench-works/unknown-example': { readonly example: string }
+    /** The Host filesystem refused a works gallery operation. */
+    'workbench-works/io-failed': { readonly operation: string }
+  }
+}
+
+/** One work folder under the Session workspace's `作品/` directory. */
+export interface WorkbenchWorkEntry {
+  /** Direct child folder name inside `作品/`. */
+  readonly folder: string
+  /** Display title from the entry page's `<title>`, falling back to the folder name. */
+  readonly title: string
+  /** Absolute path of the entry HTML page. */
+  readonly entryPath: string
+  /** Absolute path of the first cover image, when the folder holds one. */
+  readonly coverPath?: string
+  /** Latest modification time of the folder and its entry page, in epoch milliseconds. */
+  readonly updatedAt: number
+  /** Number of regular files directly inside the folder. */
+  readonly fileCount: number
+}
+
+/** Input of `workbenchWorks.list`. */
+export interface WorksListRequest {
+  readonly sessionId: SessionId
+}
+
+/** Result of `workbenchWorks.list`. */
+export interface WorksList {
+  /** Workspace root the Session resolves to. */
+  readonly root: string
+  /** Absolute path of the `作品/` directory. */
+  readonly worksRoot: string
+  /** Works ordered by latest modification first. */
+  readonly works: readonly WorkbenchWorkEntry[]
+}
+
+/** Input of `workbenchWorks.rename`. */
+export interface WorkRenameRequest {
+  readonly sessionId: SessionId
+  /** Current folder name inside `作品/`. */
+  readonly folder: string
+  /** New display name, also used as the new folder name. */
+  readonly name: string
+}
+
+/** Input of `workbenchWorks.delete`. */
+export interface WorkRemoveRequest {
+  readonly sessionId: SessionId
+  /** Folder name inside `作品/` to delete. */
+  readonly folder: string
+}
+
+/** Input of `workbenchWorks.importExample`. */
+export interface WorkExampleRequest {
+  readonly sessionId: SessionId
+  /** Example id from the workbench direction catalog, such as `moon` or `story`. */
+  readonly example: string
+}
+
+/** Result of `workbenchWorks.importExample`. */
+export interface WorkExampleResult {
+  /** Workspace-relative path of the starter page, such as `示例/moon/index.html`. */
+  readonly path: string
+}

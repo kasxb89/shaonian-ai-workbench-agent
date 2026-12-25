@@ -1,6 +1,6 @@
 /**
  * Localized copy for the Computer Use window border hint pill across the eight
- * baseline DeepSeek Harness locales.
+ * baseline 少年 AI 工作台 locales.
  *
  * @module @deepseek-ai/dsh-cua-animations/locales
  */
@@ -26,51 +26,51 @@ export const DEFAULT_HINT_LOCALE: HintLocale = 'en'
 /** Complete hint copy catalog keyed by primary BCP 47 language subtag. */
 export const HINT_COPY: Readonly<Record<HintLocale, HintCopy>> = {
   en: {
-    automating: 'DeepSeek Harness is operating',
+    automating: '少年 AI 工作台 is operating',
     automatingShort: 'Operating',
-    paused: 'DeepSeek Harness is paused',
+    paused: '少年 AI 工作台 is paused',
     pausedShort: 'Paused',
   },
   zh: {
-    automating: 'DeepSeek Harness 正在操作',
+    automating: '少年 AI 工作台 正在操作',
     automatingShort: '操作中',
-    paused: 'DeepSeek Harness 已暂停',
+    paused: '少年 AI 工作台 已暂停',
     pausedShort: '已暂停',
   },
   ja: {
-    automating: 'DeepSeek Harness が操作中です',
+    automating: '少年 AI 工作台 が操作中です',
     automatingShort: '操作中',
-    paused: 'DeepSeek Harness は一時停止中です',
+    paused: '少年 AI 工作台 は一時停止中です',
     pausedShort: '一時停止中',
   },
   es: {
-    automating: 'DeepSeek Harness está operando',
+    automating: '少年 AI 工作台 está operando',
     automatingShort: 'Operando',
-    paused: 'DeepSeek Harness está en pausa',
+    paused: '少年 AI 工作台 está en pausa',
     pausedShort: 'En pausa',
   },
   fr: {
-    automating: 'DeepSeek Harness opère',
+    automating: '少年 AI 工作台 opère',
     automatingShort: 'Opère',
-    paused: 'DeepSeek Harness est en pause',
+    paused: '少年 AI 工作台 est en pause',
     pausedShort: 'En pause',
   },
   de: {
-    automating: 'DeepSeek Harness steuert',
+    automating: '少年 AI 工作台 steuert',
     automatingShort: 'Steuert',
-    paused: 'DeepSeek Harness ist pausiert',
+    paused: '少年 AI 工作台 ist pausiert',
     pausedShort: 'Pausiert',
   },
   ru: {
-    automating: 'DeepSeek Harness управляет',
+    automating: '少年 AI 工作台 управляет',
     automatingShort: 'Управляет',
-    paused: 'DeepSeek Harness приостановлен',
+    paused: '少年 AI 工作台 приостановлен',
     pausedShort: 'На паузе',
   },
   pt: {
-    automating: 'DeepSeek Harness está operando',
+    automating: '少年 AI 工作台 está operando',
     automatingShort: 'Operando',
-    paused: 'DeepSeek Harness está pausado',
+    paused: '少年 AI 工作台 está pausado',
     pausedShort: 'Pausado',
   },
 }

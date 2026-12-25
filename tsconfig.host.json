@@ -109,6 +109,7 @@
     { "path": "./packages/experimental/read-aloud" },
     { "path": "./packages/experimental/read-aloud-bundle" },
     { "path": "./packages/experimental/plugin-market-bundle" },
+    { "path": "./packages/youth/workbench-works" },
     { "path": "./packages/client/locale/tsconfig.host.json" },
     { "path": "./packages/client/shortcuts/tsconfig.host.json" },
     { "path": "./packages/client/ui-theme/tsconfig.host.json" },
