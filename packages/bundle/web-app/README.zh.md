@@ -106,6 +106,8 @@ dsh --profile web --no-open --host "$(hostname -i | awk '{print $1}')" --public-
 
 打包的 skill 使用自定义 skill 根目录：同名的项目 skill 会覆盖打包的 skill，打包的 skill 又会覆盖同名的用户 skill。skill 目录中只保留优先级最高的一个条目，不会报错；参见 [skill 根目录优先级](../../skill/skill-filesystem/README.zh.md)。
 
+18 个少年预设面向约 8～15 岁的学生，支持创作和练习。每个预设都要求 agent 根据学生的回答调整难度，并在 `./作品/` 下为每件作品建立独立文件夹。例如，[`slides`](presets/youth-slides.patch.yml) 引导学生制作离线 HTML 演示文稿，[`robot`](presets/youth-robot.patch.yml) 引导学生在浏览器中模拟机器人。
+
 -----
 
 <a id="understand-the-implementation"></a>
@@ -114,7 +116,7 @@ dsh --profile web --no-open --host "$(hostname -i | awk '{print $1}')" --public-
 <details>
 <summary>实现细节——点击展开</summary>
 
-此 bundle 由一层五个文件的补丁和一个运行时胶水插件组成：`cordis.patch.yml` 承载宿主行和 preset 注册表，每个 `presets/<id>.patch.yml` 插入一条随发行版交付的 preset 声明，按 `dsh.bundle.patch` 列出的顺序应用。存储栈与投影缓存来自 `dsh-base`；Web 叠加层的工作区和消息反馈条目消费共享的 `storageDomain` 服务。补丁重述 base 有意省略的界面专用值，插入 Web 专用宿主条目和浏览器插件列表，再将 Agent 层移到预设后面。胶水插件负责 dist 服务、公告应用 URL、明文 HTTP 暴露警告和 bash 变量。WebApp 负责启动 URL 发布与浏览器交接；[Token 认证插件](../../host/authentication-token/README.zh.md)贡献带签名的入口 URL。`office-kit` 条目为宿主消费者挂载一个延迟创建引擎的 [Office 转换提供方](../../document/office-kit/README.zh.md)，使用此 bundle 的 Desktop 组合也共享该提供方，转换后的文件保存在 `$DSH_HOME/office-kit/outputs`。`standard` 和 `ptc` 预设在所有 profile 中挂载 [Office 工具](../../document/tool-document/README.zh.md)，无论是否安装 Kit，并在加载 Office 技能后声明它们；`minimal` 预设不挂载它们。转换服务的 Remote 方法负责预览读取授权，Document Preview 负责 Office 查看器和客户端缓存。浏览器插件列表把 [Script Realm 注册表](../../client/script-realm/README.zh.md)及其 [iframe 提供方](../../client/script-realm-iframe/README.zh.md)作为普通条目包含在内。只有请求脚本隔离的包才需要它们先启动并分配 iframe。
+此 bundle 按 `dsh.bundle.patch` 列出的顺序应用补丁。`cordis.patch.yml` 声明宿主配置项和预设注册表。`presets/` 下的每个文件都插入一个预设。存储栈与投影缓存来自 `dsh-base`；Web 叠加层的工作区和消息反馈条目消费共享的 `storageDomain` 服务。补丁重述 base 有意省略的界面专用值，插入 Web 专用宿主条目和浏览器插件列表，再将 Agent 层移到预设后面。胶水插件负责 dist 服务、公告应用 URL、明文 HTTP 暴露警告和 bash 变量。WebApp 负责启动 URL 发布与浏览器交接；[Token 认证插件](../../host/authentication-token/README.zh.md)贡献带签名的入口 URL。`office-kit` 条目为宿主消费者挂载一个延迟创建引擎的 [Office 转换提供方](../../document/office-kit/README.zh.md)，使用此 bundle 的 Desktop 组合也共享该提供方，转换后的文件保存在 `$DSH_HOME/office-kit/outputs`。`standard` 和 `ptc` 预设在所有 profile 中挂载 [Office 工具](../../document/tool-document/README.zh.md)，无论是否安装 Kit，并在加载 Office 技能后声明它们；`minimal` 预设不挂载它们。转换服务的 Remote 方法负责预览读取授权，Document Preview 负责 Office 查看器和客户端缓存。浏览器插件列表把 [Script Realm 注册表](../../client/script-realm/README.zh.md)及其 [iframe 提供方](../../client/script-realm-iframe/README.zh.md)作为普通条目包含在内。只有请求脚本隔离的包才需要它们先启动并分配 iframe。
 
 `skill-office` 行在所有 profile 中从包内 assets 挂载 [Office 技能](../../skill/skill-office/README.zh.md)。`DSH_PRIMARY_RUNTIME` 非空的 Desktop 还挂载内置依赖查询行，并选择 `pythonEnvironment: 'workspace-dependencies'`；其他 profile 以及没有主运行时的 Desktop 选择 `pythonEnvironment: 'user'`，并禁用依赖查询行。资源打包由 [Desktop 应用](../../../apps/desktop/README.zh.md#bundled-workspace-dependencies)负责。
 
@@ -138,7 +140,8 @@ URL 行与浏览器交接都是就绪信号：监督方一观察到该行就发�
 | [`src/public-url.ts`](src/public-url.ts) | 公告根的校验与尾斜杠归一化；供本地导入的叶子模块，不属于包 API |
 | [`src/startup.ts`](src/startup.ts) | `web-startup` 提供方：`--host`、`--port`、`--tls-cert`、`--tls-key`、`--public-url`、`--trusted-host`、`--no-open`、`--help` |
 | [`cordis.patch.yml`](cordis.patch.yml) | Web patch：重述的基础值、Web 宿主行、浏览器名录、preset 注册表 |
-| [`presets/`](presets) | 每个随发行版交付的 preset（`standard`、`chat`、`ptc`、`minimal`、`cordis`）各一条 `@deepseek-ai/dsh-agent-preset` 声明，各自一个补丁文件；修改后用 `pnpm run gen-sdk-preset-patches` 刷新 [`sdk-preset` profile](../sdk-preset/README.zh.md) 交付的拷贝 |
+| [`presets/`](presets) | 每个文件声明一个 `@deepseek-ai/dsh-agent-preset`。修改后运行 `pnpm run gen-sdk-preset-patches`，刷新 [`sdk-preset` profile](../sdk-preset/README.zh.md) 中的副本。 |
+| [`tests/youth-presets.spec.ts`](tests/youth-presets.spec.ts) | 核对工作台每个创作方向的发布文件、显示名称和独立教学提示词 |
 | [`tests/web-app.spec.ts`](tests/web-app.spec.ts) | dist index 锚定、公告 URL 发布与警告、bash 变量 |
 | [`tests/startup.spec.ts`](tests/startup.spec.ts) | 在真实 Loader 树上的命令行解析 |
 | [`tests/public-url.spec.ts`](tests/public-url.spec.ts) | 公告根的解析与归一化 |
@@ -190,6 +193,20 @@ preset 提供一条目录项。没有其他 skill 的会话还会收到目录的
 #### KV Cache 影响
 
 该句在创造模式预设内保持稳定；切换到其他预设会改变角色设定前缀。
+
+### 少年预设
+
+#### 模型看到什么
+
+每个预设都提供一份完整的中文教学提示词，说明如何引导学生完成相应作品。预设省略宿主运行时上下文，提供文件、搜索、任务和适配当前平台的 Shell 工具。
+
+#### Token 影响
+
+只有选中的预设提供教学指令和工具 schema。
+
+#### KV Cache 影响
+
+同一预设内的教学提示词保持稳定。切换预设会改变提示词前缀。
 
 ### Web 运行时变量
 

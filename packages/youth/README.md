@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The youth group carries the Youth AI Workbench product layer over the stock Harness: presentation plugins and bundles that turn the blank session screen into a direction picker for young creators. Packages here add browser UI and product composition only; the agent loop, tools, and session model stay in their owning groups.
+The youth group adds interactive examples, an activity picker and project navigation to the Harness browser interface. The agent loop, tools and session model stay in their owning groups.
 
 ## Table of Contents
 
@@ -21,7 +21,7 @@ The youth group carries the Youth AI Workbench product layer over the stock Harn
 
 | Package | Role |
 |---|---|
-| [`workbench-home`](workbench-home/README.md) | Blank-home direction cards, the workbench headline, and the brand mark |
+| [`workbench-home`](workbench-home/README.md) | Workbench home, sidebar navigation and editable draft starters |
 
 <a id="dev-note"></a>
 ## Dev Note

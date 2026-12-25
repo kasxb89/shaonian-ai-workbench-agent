@@ -1,5 +1,5 @@
 ---
-description: "SDK profile：Agent 挂载 Web 应用随发行版交付的 agent preset，SDK 客户端由此运行 Standard、Chat、PTC、Minimal 或 Creator 组合，子配置项与 Web 应用相同。"
+description: "SDK 客户端可以使用 Web 应用的通用预设和少年预设，子插件与 Web 应用相同。"
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-当 SDK 客户端需要按 Web 应用的 agent preset 组合 Agent 时，请使用 `dsh --profile sdk-preset`。该 profile 把本 bundle 叠在 `dsh-base` 和 `dsh-sdk-app` 之上：关闭 preset 已声明的宿主配置项，启用 preset registry，并带上 Web bundle 交付的五个声明（`standard`、`chat`、`ptc`、`minimal`、`cordis`）。每个新 Session 挂载 registry 的默认 preset；启动 patch 没有另选时为 `standard`。配置实时重载与 Web 应用一样开启。`sdk` profile 保持不变，仍在宿主上组合它的 Agent。
+通过 `dsh --profile sdk-preset`，SDK 客户端可以选用 Web 应用的 5 个通用预设和 18 个少年预设。该 profile 将本 bundle 叠加在 `dsh-base` 和 `dsh-sdk-app` 上，关闭重复的宿主配置项并启用预设注册表。新建 Session 时默认使用 `standard`，也可以通过启动 patch 选择其他预设。配置实时重载与 Web 应用一致。`sdk` profile 仍在宿主上组合 Agent。
 
 ## 目录
 
@@ -40,6 +40,8 @@ dsh --profile sdk-preset
     default: ptc
 ```
 
+选择少年预设时，将 `default` 设为预设的 `config.id`，例如写作工坊的 `writing`。若要修改该预设的声明，patch 应指定配置项 id `preset-youth-writing`。
+
 新建的 Session 会记录自己的 preset。恢复 Session 时挂载其日志记录的 preset，与当前默认值无关；没有记录的 Session（例如由 `sdk` profile 写出的）挂载默认 preset，并在下一个回合记录下来。Subagent 加入父 Agent 的 preset。默认值或已记录的 preset 没有任何配置项声明时，请求失败；服务端不会改用宿主配置项组合这个 Agent。
 
 本 profile 开启配置实时重载，这一点与 Web 应用相同、与 `sdk` profile 不同。`plugin_manager` 的改动，或对本 profile `cordis.patch.yml` 的修改，会应用到正在运行的进程：模型启用的 bundle 从同一回合的下一步起提供它的工具；修改后的 preset 声明用于之后新建的 Session，正在运行的 Session 保留它开始时的组合。
@@ -49,7 +51,7 @@ dsh --profile sdk-preset
 | 目标 | 配置项 | patch 如何生效 |
 |---|---|---|
 | 宿主服务 | 模型适配器、MCP client、沙箱策略、持久化、`llm-retry`、`action-cards`、`subagent-model-selection-settings`、registry 配置项 | 按 id，与 `sdk` profile 相同 |
-| Agent 配置项 | preset 的子配置项，例如 `persona`、`tool-web`、`tool-subagent`、`compaction-basic` | 重写声明配置项 `preset-<id>` 的 `config` |
+| Agent 配置项 | preset 的子配置项，例如 `persona`、`tool-web`、`tool-subagent`、`compaction-basic` | 重写声明配置项的 `config`，如 `preset-standard` 或 `preset-youth-writing` |
 
 patch 会整体替换所指配置项的 `config`，因此针对 `preset-standard` 的 patch 要写全 `id`、`order` 和完整的 `plugins` 列表。用 `dsh --profile sdk-preset --dump-default-config` 读出随发行版交付的列表，修改子配置项后整段写回。与子配置项同 id 的宿主配置项（例如 `tool-web`）在本 profile 中保持关闭，对它打 patch 不会影响 Agent。`system-prompt.personaSuffix` 同样到不了 Agent，因为 preset 的 `persona` 子配置项会取代宿主 persona；请改为设置该子配置项的 `suffix`。
 
@@ -105,7 +107,7 @@ bundle 只能列出自己包内的 patch 文件，所以 `presets/` 下的文件
 
 #### Token 影响
 
-取决于所选 preset：`standard` 和 `cordis` 发送完整的工具列表，`ptc` 发送 `run_code` 和生成的工具 SDK 段落，`chat` 和 `minimal` 发送完整 persona 和各自的少量工具。即便 Host 增加了其他工具，[聊天预设](../web-app/README.zh.md#use-this-package)也将 SDK Agent 可调用的工具限制为相同的网页工具。
+取决于所选 preset：`standard` 和 `cordis` 发送完整的工具列表，`ptc` 发送 `run_code` 和生成的工具 SDK 段落，`chat`、`minimal` 和[少年预设](../web-app/README.zh.md#model-experience)发送完整 persona 和各自的工具。即便 Host 增加了其他工具，[聊天预设](../web-app/README.zh.md#use-this-package)也将 SDK Agent 可调用的工具限制为相同的网页工具。
 
 #### KV Cache 影响
 

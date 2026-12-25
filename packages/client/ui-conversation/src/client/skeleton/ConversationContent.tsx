@@ -116,7 +116,7 @@ export function ConversationContent(props: ConversationContentProps) {
 
   const toggleWorkspacePicker = useCallback((): void => { setPickerOpen(open => !open) }, [])
   const heroWorkspaceRow = (
-    <div className={css.heroWorkspaceRow}>
+    <div className={css.heroWorkspaceRow} data-workspace-row="">
       <WorkspaceChip
         buttonRef={pickerAnchor}
         label={chipTitle}
@@ -175,7 +175,7 @@ export function ConversationContent(props: ConversationContentProps) {
   })
 
   const composerBar = (
-    <div className={clsx(css.composerStack, hero && css.composerHero)}>
+    <div className={clsx(css.composerStack, hero && css.composerHero)} data-composer-stack="">
       {hero && <HeroShell t={t} renderSlot={renderSlot} headline={props.headline} standalone={props.variant !== 'embedded'} />}
       {hero && heroWorkspaceRow}
       {zone !== undefined && renderSlot('conversation.input.dock', zone)}

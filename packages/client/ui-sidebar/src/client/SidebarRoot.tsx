@@ -144,6 +144,7 @@ export function SidebarRoot({
   usePanels,
   useEntryPins,
   useEntryActions,
+  useWorkbench,
   useShortcuts,
   usePanelInfo,
   t,
@@ -153,6 +154,7 @@ export function SidebarRoot({
   const panels = usePanels(snapshot => snapshot)
   const unpinned = useEntryPins(ids => ids)
   const activePanelId = usePanelInfo(info => info.activePanelId)
+  const workbench = useWorkbench(registered => registered)
   const hasEntryActions = useEntryActions(registered => registered)
   const shortcut = useShortcuts(rows => rows.find(row => row.id === 'sidebar.left.toggle'))
   const newShortcut = useShortcuts(rows => rows.find(row => row.id === 'session.new'))
@@ -269,6 +271,56 @@ export function SidebarRoot({
     </Tooltip>
   )
 
+  const browser = (
+    <div className={css.scrollRegion}>
+      <div
+        ref={scrollHandoff.bindViewportRef}
+        className={css.scrollArea}
+        data-sidebar-scrollport={wide ? '' : undefined}
+      >
+        {panels.length > 0 && (
+          <nav className={css.panelList} aria-label={t('panels.label')}>
+            {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
+              <PanelRow
+                key={id}
+                id={id}
+                label={label}
+                wide={wide}
+                unpinLabel={t('panels.unpin', { name: label })}
+                unpinTooltip={t('panels.unpinTooltip')}
+                canUnpin={hasEntryActions && id !== FIXED_PANEL_ID}
+                setPinned={setPinned}
+                usePanelInfo={usePanelInfo}
+                selectPanel={selectPanel}
+                trackEntryClick={trackEntryClick}
+                renderFactorySlot={renderFactorySlot}
+              />
+            ))}
+            {hasEntryActions && (
+              <PanelMoreMenu
+                wide={wide}
+                label={t('panels.more')}
+                entries={panels.filter(({ id }) => id !== FIXED_PANEL_ID)
+                  .map(({ id, label }) => ({ id, label, pinned: !unpinned.includes(id), active: id === activePanelId }))}
+                onOpen={openPanel}
+                onPinnedChange={setPinned}
+                trackEntryClick={trackEntryClick}
+                renderSlot={renderSlot}
+              />
+            )}
+          </nav>
+        )}
+        <div className={css.regionArea}>
+          {renderSlot('sidebar.workspaces', {
+            wide,
+            expandSidebar: () => { if (collapsed) toggleSidebar() },
+          }, { hookContext: sectionHookContext })}
+        </div>
+      </div>
+      <span className={css.scrollFade} aria-hidden="true" />
+    </div>
+  )
+
   return (
     <div
       ref={column}
@@ -283,6 +335,7 @@ export function SidebarRoot({
         !drawer && collapsed && wide && css.fading, !pointerInside && css.quietBars,
       )}
       style={wide ? { width: !drawer && collapsed ? lastWideWidth.current : width } : undefined}
+      data-workbench-sidebar={workbench && wide || undefined}
       data-sidebar-animating={animating || undefined}
       onPointerEnter={trackPointer}
       onPointerMove={trackPointer}
@@ -371,53 +424,10 @@ export function SidebarRoot({
         </div>
       )}
 
-      <div className={css.scrollRegion}>
-        <div
-          ref={scrollHandoff.bindViewportRef}
-          className={css.scrollArea}
-          data-sidebar-scrollport={wide ? '' : undefined}
-        >
-          {panels.length > 0 && (
-            <nav className={css.panelList} aria-label={t('panels.label')}>
-              {panels.filter(({ id }) => id === FIXED_PANEL_ID || !hasEntryActions || !unpinned.includes(id)).map(({ id, label }) => (
-                <PanelRow
-                  key={id}
-                  id={id}
-                  label={label}
-                  wide={wide}
-                  unpinLabel={t('panels.unpin', { name: label })}
-                  unpinTooltip={t('panels.unpinTooltip')}
-                  canUnpin={hasEntryActions && id !== FIXED_PANEL_ID}
-                  setPinned={setPinned}
-                  usePanelInfo={usePanelInfo}
-                  selectPanel={selectPanel}
-                  trackEntryClick={trackEntryClick}
-                  renderFactorySlot={renderFactorySlot}
-                />
-              ))}
-              {hasEntryActions && (
-                <PanelMoreMenu
-                  wide={wide}
-                  label={t('panels.more')}
-                  entries={panels.filter(({ id }) => id !== FIXED_PANEL_ID)
-                    .map(({ id, label }) => ({ id, label, pinned: !unpinned.includes(id), active: id === activePanelId }))}
-                  onOpen={openPanel}
-                  onPinnedChange={setPinned}
-                  trackEntryClick={trackEntryClick}
-                  renderSlot={renderSlot}
-                />
-              )}
-            </nav>
-          )}
-          <div className={css.regionArea}>
-            {renderSlot('sidebar.workspaces', {
-              wide,
-              expandSidebar: () => { if (collapsed) toggleSidebar() },
-            }, { hookContext: sectionHookContext })}
-          </div>
-        </div>
-        <span className={css.scrollFade} aria-hidden="true" />
-      </div>
+      {workbench ? renderSlot('sidebar.workbench', {
+        wide,
+        closeDrawer: () => { if (drawer && !collapsed) toggleSidebar() },
+      }, { children: browser }) : browser}
 
       {copiedToast !== null && (
         <Toast key={copiedToast} tone="success" text={t('version.copied')} onDone={clearCopiedToast} />

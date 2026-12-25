@@ -1,52 +1,168 @@
-/* 少年 AI 工作台 global scene and shell skin. Loaded with the workbench-home client module. */
-
-/* Frame scene: soft pastel aurora behind the whole shell. */
-html body [data-app-frame] {
-  background:
-    radial-gradient(1100px 700px at 6% -10%, #dce8ff 0%, rgba(220, 232, 255, 0) 60%),
-    radial-gradient(900px 640px at 92% -8%, #ebddff 0%, rgba(235, 221, 255, 0) 58%),
-    radial-gradient(1000px 720px at 104% 108%, #ffe0ef 0%, rgba(255, 224, 239, 0) 58%),
-    radial-gradient(900px 620px at -6% 108%, #d6f5ee 0%, rgba(214, 245, 238, 0) 55%),
-    linear-gradient(180deg, #f7f9ff 0%, #f1f4fd 100%) !important;
-}
-
-html body[data-ds-dark-theme] [data-app-frame] {
-  background:
-    radial-gradient(1100px 700px at 6% -10%, rgba(70, 104, 255, 0.3) 0%, rgba(70, 104, 255, 0) 60%),
-    radial-gradient(900px 640px at 92% -8%, rgba(146, 92, 246, 0.26) 0%, rgba(146, 92, 246, 0) 58%),
-    radial-gradient(1000px 720px at 104% 108%, rgba(236, 72, 153, 0.16) 0%, rgba(236, 72, 153, 0) 58%),
-    radial-gradient(900px 620px at -6% 108%, rgba(20, 184, 166, 0.14) 0%, rgba(20, 184, 166, 0) 55%),
-    linear-gradient(180deg, #0e1120 0%, #0a0c16 100%) !important;
-}
-
-/* Columns and conversation surfaces go transparent so the scene reads through. */
-html [data-windows-titlebar] [data-app-frame]::before {
-  background: transparent !important;
-}
-
-[data-app-frame] > [data-app-sidebar] {
-  background: transparent !important;
-  border-right: 0.5px solid color-mix(in srgb, var(--dsw-alias-border-l2) 70%, transparent) !important;
-}
-
-[data-app-center] {
-  background: transparent !important;
-}
-
-[data-conversation-root] {
-  background: transparent !important;
-}
-
-/* Active transcript keeps a soft veil so text stays comfortable to read over the scene. */
-[data-conversation-root][data-phase='active'] {
-  background: color-mix(in srgb, var(--dsw-alias-bg-base) 62%, transparent) !important;
-}
-
-/* Brand accent ties default interactive highlights to the workbench blue. */
+/* Shell palette and artwork shared by the stage, sidebar and composer. */
 body {
-  --dsw-alias-state-business-primary: #4f6bff;
+  --wb-bg: #11131f;
+  --wb-panel: #202337;
+  --wb-line: #35394e;
+  --wb-ink: #f8f8fc;
+  --wb-muted: #b4b8d0;
+  --wb-lime: #d9ff35;
 }
 
-body[data-ds-dark-theme] {
-  --dsw-alias-state-business-primary: #6e86ff;
+html body [data-app-frame] {
+  --dsw-alias-bg-base: var(--wb-bg);
+  --dsw-alias-bg-layer-1: #191c2c;
+  --dsw-alias-bg-layer-2: var(--wb-panel);
+  --dsw-alias-bg-layer-3: #292c40;
+  --dsw-alias-label-primary: var(--wb-ink);
+  --dsw-alias-label-secondary: var(--wb-muted);
+  --dsw-alias-label-tertiary: #a2a7c1;
+  --dsw-alias-label-caption: #a2a7c1;
+  --dsw-alias-interactive-bg-hover: #ffffff12;
+  --dsw-alias-interactive-bg-hover-solid: #30354a;
+  --dsw-alias-interactive-bg-active: #ffffff1f;
+  --dsw-alias-button-ghost-active-fill: var(--wb-line);
+  --dsw-alias-button-ghost-active-hover: #444a64;
+  --dsw-alias-border-l1: #ffffff12;
+  --dsw-alias-border-l2: #ffffff21;
+  --dsw-alias-border-l3: var(--wb-line);
+  --dsw-alias-border-l4: #ffffff4d;
+  --dsw-specific-sidebar-fill: var(--wb-bg);
+  --dsw-specific-selector: var(--wb-panel);
+  --dsw-specific-bubble: var(--wb-panel);
+  color: var(--wb-ink);
+  background: var(--wb-bg);
+  color-scheme: dark;
+}
+
+[data-app-frame] > [data-app-sidebar],
+[data-app-frame] [data-app-center],
+[data-app-frame] [data-conversation-root] {
+  background: var(--wb-bg);
+}
+
+.wb-moon {
+  background-image: url('./assets/moon.webp');
+}
+
+@container (max-aspect-ratio: 11 / 10) {
+  .wb-moon[data-running] {
+    background-image: url('./assets/moon-portrait.webp');
+  }
+}
+
+.wb-maze {
+  background-image: url('./assets/maze.webp');
+}
+
+[data-workbench='session'] {
+  display: contents;
+}
+
+[data-workbench='home'] {
+  --wb-composer-inset: clamp(14px, 1.6vw, 30px);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  container-type: inline-size;
+}
+
+[data-workbench='home'] [data-hero-chrome] {
+  display: none;
+}
+
+[data-conversation-root] [data-workbench='home'] [data-conversation-scroll] {
+  flex: none;
+  margin: 0;
+  overflow: visible;
+  scrollbar-gutter: auto;
+}
+
+[data-workbench='home'] [data-composer-stack] {
+  width: 100%;
+  gap: 6px;
+  padding-bottom: clamp(7px, 1.5vh, 20px);
+}
+
+[data-workbench='home'] [data-workspace-row] {
+  margin-top: 0;
+  padding-inline: var(--wb-composer-inset);
+}
+
+@media (max-width: 560px) {
+  [data-workbench='home'] {
+    --wb-composer-inset: 10px;
+  }
+}
+
+/* The four cover sheets each hold a two-by-two arrangement of wide illustrations. */
+.wb-story,
+.wb-animation,
+.wb-art,
+.wb-music {
+  --sheet: url('./assets/arts.webp');
+  container-type: size;
+  overflow: hidden;
+}
+
+.wb-writing,
+.wb-english,
+.wb-math,
+.wb-slides {
+  --sheet: url('./assets/study.webp');
+  container-type: size;
+  overflow: hidden;
+}
+
+.wb-miniprogram,
+.wb-assistant,
+.wb-data,
+.wb-puzzle {
+  --sheet: url('./assets/tech.webp');
+  container-type: size;
+  overflow: hidden;
+}
+
+.wb-robot,
+.wb-space,
+.wb-world3d,
+.wb-wave {
+  --sheet: url('./assets/future.webp');
+  container-type: size;
+  overflow: hidden;
+}
+
+.wb-animation,
+.wb-music,
+.wb-english,
+.wb-slides,
+.wb-assistant,
+.wb-puzzle,
+.wb-space,
+.wb-wave {
+  --cover-x: 100%;
+}
+
+.wb-art,
+.wb-music,
+.wb-math,
+.wb-slides,
+.wb-data,
+.wb-puzzle,
+.wb-world3d,
+.wb-wave {
+  --cover-y: 100%;
+}
+
+:is(.wb-story, .wb-animation, .wb-art, .wb-music, .wb-writing, .wb-english, .wb-math, .wb-slides, .wb-miniprogram, .wb-assistant, .wb-data, .wb-puzzle, .wb-robot, .wb-space, .wb-world3d, .wb-wave)::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 177.78cqh);
+  height: max(100cqh, 56.25cqw);
+  transform: translate(-50%, -50%);
+  background: var(--sheet) var(--cover-x, 0%) var(--cover-y, 0%) / 203% 203% no-repeat;
 }

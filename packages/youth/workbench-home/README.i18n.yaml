@@ -3,35 +3,38 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/youth/workbench-home/README.md
 /:
-  en: 0c3ea77934194640
-  zh: efc76addb74c835b
+  en: 5f08895148da6259
+  zh: 3fdcabf183e72f4c
 /deepseek-ai-dsh-workbench-home:
   en: 30fe73d4ceeb322a
   zh: 6c03f6446b587d0a
 /deepseek-ai-dsh-workbench-home/summary:
-  en: 35a8513278fdc756
-  zh: a36fe231ad82f855
+  en: 67b3673a3cc38b1c
+  zh: 08a24ef97d7e1e8c
 /deepseek-ai-dsh-workbench-home/table-of-contents:
   en: 4e53164159b5ce41
   zh: 89582dc0294d0776
 /deepseek-ai-dsh-workbench-home/use-this-package:
-  en: 89b336c049b5a549
-  zh: a04fd37e067a1d54
-/deepseek-ai-dsh-workbench-home/use-this-package/direction-behavior:
-  en: 66a870cc73e60cc5
-  zh: 46a4e48545db2e69
+  en: 242f94ad5508033c
+  zh: 6a33ccdc4a2ca545
+/deepseek-ai-dsh-workbench-home/use-this-package/try-an-example:
+  en: fb945a14c5018b04
+  zh: 840a4db2a6d84748
+/deepseek-ai-dsh-workbench-home/use-this-package/start-a-draft:
+  en: ac57bda974b557e0
+  zh: 14405d44f4992c11
 /deepseek-ai-dsh-workbench-home/use-this-package/occupied-slots:
-  en: 1cd00bd88c3e886c
-  zh: efc5bf9032cc1a6f
+  en: a95543656ca91b80
+  zh: 805f8419645936fb
 /deepseek-ai-dsh-workbench-home/model-experience:
-  en: c51f1bff30947852
-  zh: bb2c31e703b44332
+  en: 4dac7416f88a1672
+  zh: 1631ec802fa5c58d
 /deepseek-ai-dsh-workbench-home/model-experience/kv-cache-effect:
-  en: ca75c51c89c2c9b0
-  zh: cb22a78664e4a0a5
+  en: 8c5e306e86cf3b3c
+  zh: 672f3e82d586721e
 /deepseek-ai-dsh-workbench-home/known-limitations-and-deferred-work:
-  en: b09d718ae402e2ee
-  zh: 4abeabc33bb1bd00
+  en: 29559c6faee3adfc
+  zh: 59580ffd0f4f3be6
 /deepseek-ai-dsh-workbench-home/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 8ec3e73528ddb1a6

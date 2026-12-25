@@ -158,7 +158,7 @@ export function HeroShell({ t, renderSlot, headline, standalone = false, childre
     title = standalone ? renderSlot('conversation.hero.headline', {}, { children: defaultHeadline }) : defaultHeadline
   }
   return (
-    <div className={css.root}>
+    <div className={css.root} data-hero-chrome="">
       <div className={css.stack}>
         <div className={css.headline}>
           {/* figma 34:10412: fish 34×25 leading the headline, gap 10. */}

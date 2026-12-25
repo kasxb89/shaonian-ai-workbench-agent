@@ -106,6 +106,8 @@ The Standard, PTC, and Creator presets mount [progress-updates](../../context/pr
 
 The packaged skill uses the custom skill root: a same-named project skill overrides it, and it overrides same-named user skills. One catalog entry wins without an error; see [skill-root priority](../../skill/skill-filesystem/README.md).
 
+The 18 youth presets guide students aged about 8–15 through creative projects and practice. Each prompt asks the agent to adapt the difficulty to the student’s responses and save each project in its own folder under `./作品/`. For example, [`slides`](presets/youth-slides.patch.yml) guides students through an offline HTML presentation, and [`robot`](presets/youth-robot.patch.yml) helps them build a robot simulator in a browser.
+
 -----
 
 <a id="understand-the-implementation"></a>
@@ -114,7 +116,7 @@ The packaged skill uses the custom skill root: a same-named project skill overri
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The bundle is one patch layer of five files plus one runtime glue plugin: `cordis.patch.yml` carries the host rows and the preset registry, and each `presets/<id>.patch.yml` inserts one shipped preset declaration, applied in the order `dsh.bundle.patch` lists them. The storage stack and projection cache come from `dsh-base`; the web overlay's workspace and message-feedback rows consume that shared `storageDomain` service. The patch restates the surface-specific values the base deliberately omits, inserts the web-only host rows and browser roster, then moves the agent plane behind presets. The glue plugin owns dist serving, the advertised application URL, the plain-HTTP exposure warning, and the bash variable. WebApp owns startup URL publication and browser handoff; the [Token authentication plugin](../../host/authentication-token/README.md) contributes its signed entry URL. The `office-kit` row mounts one lazy [Office conversion provider](../../document/office-kit/README.md) for Host consumers, including Desktop compositions using this bundle, and keeps converted files under `$DSH_HOME/office-kit/outputs`. The `standard` and `ptc` presets mount the [Office tools](../../document/tool-document/README.md) in every profile, whether or not Kit is installed, and declare them after an Office skill loads; the `minimal` preset omits them. The conversion service's Remote methods authorize preview reads, while Document Preview owns the Office viewer and Client cache. The browser roster includes the [Script Realm registry](../../client/script-realm/README.md) and its [iframe provider](../../client/script-realm-iframe/README.md) as ordinary rows. Only a package that requests script isolation needs them to start first and allocate a frame.
+The bundle applies its patches in `dsh.bundle.patch` order. `cordis.patch.yml` declares the Host rows and preset registry. Each file under `presets/` inserts one preset. The storage stack and projection cache come from `dsh-base`; the web overlay's workspace and message-feedback rows consume that shared `storageDomain` service. The patch restates the surface-specific values the base deliberately omits, inserts the web-only host rows and browser roster, then moves the agent plane behind presets. The glue plugin owns dist serving, the advertised application URL, the plain-HTTP exposure warning, and the bash variable. WebApp owns startup URL publication and browser handoff; the [Token authentication plugin](../../host/authentication-token/README.md) contributes its signed entry URL. The `office-kit` row mounts one lazy [Office conversion provider](../../document/office-kit/README.md) for Host consumers, including Desktop compositions using this bundle, and keeps converted files under `$DSH_HOME/office-kit/outputs`. The `standard` and `ptc` presets mount the [Office tools](../../document/tool-document/README.md) in every profile, whether or not Kit is installed, and declare them after an Office skill loads; the `minimal` preset omits them. The conversion service's Remote methods authorize preview reads, while Document Preview owns the Office viewer and Client cache. The browser roster includes the [Script Realm registry](../../client/script-realm/README.md) and its [iframe provider](../../client/script-realm-iframe/README.md) as ordinary rows. Only a package that requests script isolation needs them to start first and allocate a frame.
 
 The `skill-office` row mounts the [Office skills](../../skill/skill-office/README.md) from their packaged assets in every profile. Desktop with a nonempty `DSH_PRIMARY_RUNTIME` also mounts the bundled dependency-query row and selects `pythonEnvironment: 'workspace-dependencies'`; other profiles, and Desktop without a primary runtime, select `pythonEnvironment: 'user'` and leave the dependency-query row disabled. The [Desktop application](../../../apps/desktop/README.md#bundled-workspace-dependencies) owns resource packaging.
 
@@ -138,7 +140,8 @@ The URL line and browser handoff are readiness signals: supervisors RPC as soon 
 | [`src/public-url.ts`](src/public-url.ts) | Advertised-root validation and trailing-slash normalization; a leaf module for local imports, not package API |
 | [`src/startup.ts`](src/startup.ts) | The `web-startup` provider: `--host`, `--port`, `--tls-cert`, `--tls-key`, `--public-url`, `--trusted-host`, `--no-open`, `--help` |
 | [`cordis.patch.yml`](cordis.patch.yml) | The web patch: restated base values, web host rows, browser roster, preset registry |
-| [`presets/`](presets) | One `@deepseek-ai/dsh-agent-preset` declaration per shipped preset (`standard`, `chat`, `ptc`, `minimal`, `cordis`), each its own patch file; after an edit, `pnpm run gen-sdk-preset-patches` refreshes the copies the [`sdk-preset` profile](../sdk-preset/README.md) ships |
+| [`presets/`](presets) | Each file declares one `@deepseek-ai/dsh-agent-preset`. Run `pnpm run gen-sdk-preset-patches` after edits to refresh the copies in the [`sdk-preset` profile](../sdk-preset/README.md). |
+| [`tests/youth-presets.spec.ts`](tests/youth-presets.spec.ts) | Published files, display names and distinct teaching prompts for workbench activities |
 | [`tests/web-app.spec.ts`](tests/web-app.spec.ts) | Dist index anchoring, advertised-URL publication and warnings, bash variable |
 | [`tests/startup.spec.ts`](tests/startup.spec.ts) | Command-line parsing over a real Loader tree |
 | [`tests/public-url.spec.ts`](tests/public-url.spec.ts) | Advertised-root parsing and normalization |
@@ -190,6 +193,20 @@ One fixed sentence is added to Creator requests. Standard requests are unchanged
 #### KV Cache effect
 
 The sentence is stable within the Creator preset; switching to a different preset changes the persona prefix.
+
+### Youth presets
+
+#### What the model sees
+
+Each preset supplies a complete Chinese teaching prompt with instructions for its project. It omits the Host runtime context and includes file, search, job and platform-specific shell tools.
+
+#### Token effect
+
+Only the selected preset contributes its teaching instructions and tool schemas.
+
+#### KV Cache effect
+
+The teaching prompt stays fixed within a preset. Switching presets changes the prompt prefix.
 
 ### Web runtime variable
 

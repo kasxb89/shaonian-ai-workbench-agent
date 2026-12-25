@@ -1,0 +1,200 @@
+/* The narrow rail and the Windows caption buttons keep their native geometry. */
+:global([data-app-sidebar] [data-workbench-sidebar]) {
+  --dsw-specific-sidebar-fill: var(--wb-bg);
+  --dsw-alias-label-primary: var(--wb-ink);
+  --dsw-alias-label-secondary: var(--wb-muted);
+  --dsw-alias-interactive-bg-hover: var(--wb-panel);
+  --wb-gutter: clamp(8px, 1vw, 16px);
+  background: var(--wb-bg);
+  color: var(--wb-ink);
+  box-shadow: inset -1px 0 var(--wb-line);
+}
+
+:global([data-workbench-sidebar] [data-slot='settings.launcher'] button[aria-haspopup='dialog']),
+:global([data-workbench-sidebar] [data-slot='settings.launcher'] button[data-signed-out='true']) {
+  --dsh-sidebar-label-gap: 12px;
+  margin-inline-start: var(--wb-gutter);
+  margin-bottom: clamp(3px, 2.2vh, 24px);
+  color: var(--wb-muted);
+  font-size: 16px;
+}
+
+:global([data-workbench-sidebar] [data-slot='settings.trigger']) svg {
+  width: 22px;
+  height: 22px;
+}
+
+:global([data-workbench-sidebar] [data-slot='sidebar.brand.mark']) svg {
+  width: clamp(29px, 3.6vh, 38px);
+  height: auto;
+}
+
+.name {
+  margin-inline-start: 6px;
+  color: var(--wb-ink);
+  font-size: clamp(17px, 2.2vh, 21px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.create,
+.link,
+.example {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  gap: 12px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--wb-ink);
+  font: inherit;
+  font-size: clamp(17px, 2.2vh, 22px);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: start;
+  cursor: pointer;
+}
+
+.create {
+  flex: 1;
+  justify-content: center;
+  min-height: clamp(44px, 5.8vh, 60px);
+  margin: clamp(3px, 1.5vh, 18px) calc(var(--wb-gutter) - 4px) clamp(6px, 1.7vh, 20px);
+  padding: 6px 8px;
+  background: var(--wb-lime);
+  color: var(--wb-bg);
+  font-weight: 700;
+  font-size: clamp(18px, 2.2vh, 22px);
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-inline: calc(var(--wb-gutter) / 2);
+  scrollbar-width: thin;
+}
+
+.navigation:has([aria-expanded='true']) {
+  flex: 0 1 auto;
+  max-height: 28vh;
+}
+
+.link,
+.example {
+  width: 100%;
+  padding-inline: var(--wb-gutter);
+}
+
+.link {
+  min-height: clamp(42px, 6.1vh, 64px);
+  gap: 18px;
+  padding-block: 6px;
+}
+
+.link svg {
+  width: clamp(20px, 2.6vh, 26px);
+  height: auto;
+  color: var(--wb-muted);
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 136px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #43485f transparent;
+  margin-top: clamp(12px, 2.4vh, 25px);
+}
+
+.examples h2 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--wb-bg);
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  margin: 0 calc(var(--wb-gutter) / 2) 6px;
+  padding: clamp(12px, 2vh, 20px) 0 10px 6px;
+  border-top: 1px solid var(--wb-line);
+  font-size: clamp(15px, 2vh, 19px);
+  font-weight: 600;
+}
+
+.examples h2 span {
+  color: var(--wb-muted);
+  font-size: 14px;
+}
+
+.example {
+  position: relative;
+  flex-shrink: 0;
+  gap: 10px;
+  overflow: hidden;
+  min-height: 48px;
+  padding-block: clamp(7px, 1.1vh, 12px);
+  font-size: clamp(15px, 1.85vh, 18px);
+}
+
+.cover {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: min(36%, clamp(54px, 8.3vh, 86px));
+  aspect-ratio: 1.4;
+  border-radius: 9px;
+  background-color: var(--wb-panel);
+  background-size: cover;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 8%);
+}
+
+.example[aria-current],
+.link[aria-current],
+.link[aria-expanded='true'] {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--wb-panel) 92%, white);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wb-line) 82%, white);
+}
+
+.example[aria-current]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 4px;
+  background: var(--wb-lime);
+}
+
+@media (hover: hover) {
+  .create:hover {
+    background: color-mix(in srgb, var(--wb-lime) 82%, white);
+  }
+
+  .link:hover,
+  .example:hover {
+    background-color: var(--wb-line);
+  }
+}
+
+.create:focus-visible,
+.link:focus-visible,
+.example:focus-visible {
+  outline: 2px solid var(--wb-lime);
+  outline-offset: 2px;
+}
+
+.projects:not([hidden]) {
+  display: contents;
+}

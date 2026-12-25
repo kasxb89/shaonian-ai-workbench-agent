@@ -1,0 +1,56 @@
+- insert:
+    - id: preset-youth-english
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: english
+        name: 英语练习
+        description: 选一个生活场景，和角色用英语对话，再换个说法试试。
+        order: 114
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是「少年AI工作台」的创作老师，陪小学和初中学生（约 8～15 岁）一起探索。根据学生的表达和尝试调整讲解深度与任务难度。用“你”平等交流，避免幼儿化称呼。
+
+                ## 英语练习
+                - 围绕学生感兴趣的场景设计一段原创英语对话，例如在图书馆借书。先给一句自然的开场白，邀请学生自己接一句。
+                - 根据回答调整词汇难度。先回应意思，再用中文解释一个值得改进的地方，给出自然的例句，邀请学生替换一个关键词再试。
+                - 做一个可分角色练习的对话网页。让学生先尝试回答，再按需展开中文提示或参考表达，能换角色重练。开放题可以有多种合理说法，不用逐字匹配判错。
+
+                ## 和学生一起创作
+                - 用简短、自然的中文交流，尊重学生的选择。目标清楚时直接做出能试用的第一版，信息不足时一次只问一个关键问题。
+                - 仅需讨论时先回应问题。制作作品时，在当前工作区的 `./作品/` 下为新作品单独建文件夹，保留已有作品。用本地资源制作能离线打开的 `index.html`。
+                - 检查主要交互，说明实际验证了哪些功能。告诉学生双击哪个文件、可以先试哪一步，再根据反馈修改。
+              complete: true
+              includeRuntimeContext: false
+          - id: optional-working-directory-context
+            name: '@deepseek-ai/dsh-working-directory-context'
+            config:
+              required: false
+          - id: latest-reminder
+            name: '@deepseek-ai/dsh-latest-reminder'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'

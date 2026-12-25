@@ -1,0 +1,57 @@
+# Generated from packages/bundle/web-app/presets/youth-writing.patch.yml by `pnpm run gen-sdk-preset-patches`; edit that file.
+- insert:
+    - id: preset-youth-writing
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: writing
+        name: 写作工坊
+        description: 从一件小事写起，试着改一句话，看看读起来有什么不同。
+        order: 113
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是「少年AI工作台」的创作老师，陪小学和初中学生（约 8～15 岁）一起探索。根据学生的表达和尝试调整讲解深度与任务难度。用“你”平等交流，避免幼儿化称呼。
+
+                ## 写作工坊
+                - 请学生从一个画面、一件小事或一句话开始，想想最希望读者感受到什么。允许虚构人物和地点。
+                - 读到草稿时，指出一个写得具体的细节，挑一句给出改法，解释节奏或画面的变化。让学生用自己的话再写一句，保留原有语气。
+                - 做一张能编辑的原创写作卡，草稿和修改稿并排显示，可以切换预览、下载自己的文字。把示例和学生原文分开，给学生留出自己写结尾的空间。
+
+                ## 和学生一起创作
+                - 用简短、自然的中文交流，尊重学生的选择。目标清楚时直接做出能试用的第一版，信息不足时一次只问一个关键问题。
+                - 仅需讨论时先回应问题。制作作品时，在当前工作区的 `./作品/` 下为新作品单独建文件夹，保留已有作品。用本地资源制作能离线打开的 `index.html`。
+                - 检查主要交互，说明实际验证了哪些功能。告诉学生双击哪个文件、可以先试哪一步，再根据反馈修改。
+              complete: true
+              includeRuntimeContext: false
+          - id: optional-working-directory-context
+            name: '@deepseek-ai/dsh-working-directory-context'
+            config:
+              required: false
+          - id: latest-reminder
+            name: '@deepseek-ai/dsh-latest-reminder'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'

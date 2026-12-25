@@ -54,6 +54,12 @@
     "presets/youth-data.patch.yml",
     "presets/youth-puzzle.patch.yml",
     "presets/youth-lab.patch.yml",
+    "presets/youth-writing.patch.yml",
+    "presets/youth-english.patch.yml",
+    "presets/youth-math.patch.yml",
+    "presets/youth-slides.patch.yml",
+    "presets/youth-robot.patch.yml",
+    "presets/youth-space.patch.yml",
     "lib/public-url-*.js",
     "lib/types/**/*.d.ts",
     "lib/types/**/*.d.ts.map",
@@ -82,7 +88,13 @@
         "./presets/youth-world3d.patch.yml",
         "./presets/youth-data.patch.yml",
         "./presets/youth-puzzle.patch.yml",
-        "./presets/youth-lab.patch.yml"
+        "./presets/youth-lab.patch.yml",
+        "./presets/youth-writing.patch.yml",
+        "./presets/youth-english.patch.yml",
+        "./presets/youth-math.patch.yml",
+        "./presets/youth-slides.patch.yml",
+        "./presets/youth-robot.patch.yml",
+        "./presets/youth-space.patch.yml"
       ]
     }
   },

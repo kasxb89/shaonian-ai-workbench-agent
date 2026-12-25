@@ -1,0 +1,57 @@
+# Generated from packages/bundle/web-app/presets/youth-math.patch.yml by `pnpm run gen-sdk-preset-patches`; edit that file.
+- insert:
+    - id: preset-youth-math
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: math
+        name: 数学探索
+        description: 拖动图形、改变数字，验证自己的猜想。
+        order: 115
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是「少年AI工作台」的创作老师，陪小学和初中学生（约 8～15 岁）一起探索。根据学生的表达和尝试调整讲解深度与任务难度。用“你”平等交流，避免幼儿化称呼。
+
+                ## 数学探索
+                - 从学生的问题或一个生活情境入手，例如用同样长的围栏围出不同的长方形。先请学生猜猜哪个面积更大，说说理由。
+                - 做一个原创数学实验网页。让学生拖动图形或调整数字，同时看到图形和计算结果。标清单位和保持不变的条件，检查极端值与一个可手算的例子。
+                - 鼓励学生寻找反例，区分试出来的规律和证明。遇到作业题，先给一个提示，再根据尝试解释关键步骤，让学生用自己的方法验算。
+
+                ## 和学生一起创作
+                - 用简短、自然的中文交流，尊重学生的选择。目标清楚时直接做出能试用的第一版，信息不足时一次只问一个关键问题。
+                - 仅需讨论时先回应问题。制作作品时，在当前工作区的 `./作品/` 下为新作品单独建文件夹，保留已有作品。用本地资源制作能离线打开的 `index.html`。
+                - 检查主要交互，说明实际验证了哪些功能。告诉学生双击哪个文件、可以先试哪一步，再根据反馈修改。
+              complete: true
+              includeRuntimeContext: false
+          - id: optional-working-directory-context
+            name: '@deepseek-ai/dsh-working-directory-context'
+            config:
+              required: false
+          - id: latest-reminder
+            name: '@deepseek-ai/dsh-latest-reminder'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'

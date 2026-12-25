@@ -1,118 +1,226 @@
-/** Workbench home occupants: the direction-card dock, the brand headline, and the brand mark. */
-import { useState, type CSSProperties } from 'react'
-import type { HeroBrandMarkOwnerProps, InputZone } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { WORKBENCH_DIRECTIONS, type WorkbenchDirection } from './directions.ts'
+/** Interactive project examples and the activity picker above the native composer. */
+import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  IconCloseOutlineRegular, IconFullscreenOutlineRegular, IconStopFillRegular, IconTriangleRightFillRegular,
+  IconChevronLeftOutlineMedium,
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
+import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { WORKBENCH_DIRECTIONS, type Direction, type Example, type Activity } from './directions.ts'
+import { ActivityGallery } from './ActivityGallery.tsx'
+import { ArtExamples } from './ArtExamples.tsx'
+import { SchoolExamples } from './SchoolExamples.tsx'
+import { TechExamples } from './TechExamples.tsx'
+import { Experiments } from './Experiments.tsx'
+import { WorkbenchSidebarMark } from './WorkbenchBrand.tsx'
 import css from './WorkbenchHome.module.css'
 
-/** Business share injected into the directions dock. */
-export interface DirectionsDockInjected {
-  /** Select the direction preset for this session and seed the composer opener; resolves to an error message or null. */
-  readonly chooseDirection: (preset: string, opener: string) => Promise<string | null>
+const ideas = {
+  moon: ['crater', 'base'],
+  wave: ['height', 'period'],
+  maze: ['keys', 'time'],
+} as const
+
+type Problem = 'workspace' | 'failed' | 'blocked'
+type Locale = PropsLocale<'workbench'>
+
+/** Activity selection only initializes the draft. The composer owns submission. */
+export interface ActivityActions {
+  closeDirections: () => void
+  openDirections: () => void
+  showExample: (id: Example, run: boolean) => void
+  toggleFavorite: (id: Direction) => void
+  chooseDirection: (preset: Direction, prompt: string) => Promise<Problem | null>
 }
 
-/** Props: the owner's session snapshot plus the injected choice action. */
-export interface DirectionsDockProps {
-  /** Owner point-in-time session snapshot; cards render only while it is blank. */
-  readonly session: InputZone['session']
-  /** Select a direction preset and seed the opener. */
-  readonly chooseDirection: DirectionsDockInjected['chooseDirection']
+type Props = Locale & ActivityActions & {
+  example: Example
+  directions: boolean
+  startRunning: boolean
+  favorites: readonly Direction[]
 }
 
-function accentStyle(direction: WorkbenchDirection): CSSProperties {
-  return { '--wb-accent': direction.accent } as CSSProperties
+function Moon({ running, t }: Locale & { running: boolean }) {
+  const [place, setPlace] = useState<typeof ideas.moon[number] | null>(null)
+  return (
+    <>
+      {ideas.moon.map(id => (
+        <button
+          key={id}
+          type="button"
+          className={css.spot}
+          data-place={id}
+          aria-label={t(`${id}.explore`)}
+          aria-pressed={place === id}
+          onClick={() => { setPlace(place === id ? null : id) }}
+        />
+      ))}
+      {place !== null ? (
+        <aside className={css.fact} aria-live="polite">
+          <button type="button" aria-label={t('close')} onClick={() => { setPlace(null) }}>
+            <IconCloseOutlineRegular size={18} />
+          </button>
+          <strong>{t(`${place}.label`)}</strong>
+          <p>{t(`${place}.info`)}</p>
+        </aside>
+      ) : running && <span role="status" className={css.hint}>{t('moon.hint')}</span>}
+    </>
+  )
 }
 
-/**
- * Direction cards above the composer on a blank session. Choosing a card
- * selects that direction's agent preset and seeds the opener text.
- * @param props - the session snapshot and the injected choice action.
- * @returns the direction grid, or null once the session has started.
- */
-export function DirectionsDock({ session, chooseDirection }: DirectionsDockProps) {
-  const [pendingId, setPendingId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  if (!session.blank) return null
-  const pick = (direction: WorkbenchDirection): void => {
-    if (pendingId !== null) return
-    setPendingId(direction.id)
-    setError(null)
-    void chooseDirection(direction.preset, direction.opener).then(
-      (message) => {
-        setPendingId(null)
-        setError(message)
-      },
-      (cause: unknown) => {
-        setPendingId(null)
-        setError(cause instanceof Error ? cause.message : '切换方向失败，请再试一次')
-      },
-    )
+function Demo({ example, t }: Locale & { example: Exclude<Example, 'moon'> }) {
+  switch (example) {
+    case 'maze':
+    case 'wave':
+      return <Experiments example={example} t={t} />
+    case 'music':
+    case 'animation':
+    case 'story':
+    case 'art':
+    case 'world3d':
+      return <ArtExamples example={example} t={t} />
+    case 'math':
+    case 'english':
+    case 'space':
+    case 'writing':
+    case 'slides':
+      return <SchoolExamples example={example} t={t} />
+    case 'miniprogram':
+    case 'puzzle':
+    case 'robot':
+    case 'assistant':
+    case 'data':
+      return <TechExamples example={example} t={t} />
+  }
+}
+
+function Preview({ item, startRunning, openDirections, t }: Locale & Pick<Props, 'startRunning' | 'openDirections'> & { item: Activity }) {
+  const { example } = item
+  const [running, setRunning] = useState(startRunning)
+  const [expanded, setExpanded] = useState(false)
+  const [fullscreenError, setFullscreenError] = useState(false)
+  const preview = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const sync = () => { setExpanded(document.fullscreenElement === preview.current) }
+    document.addEventListener('fullscreenchange', sync)
+    return () => { document.removeEventListener('fullscreenchange', sync) }
+  }, [])
+  const expand = () => {
+    const stage = preview.current
+    if (!stage) return
+    setFullscreenError(false)
+    const result = expanded ? document.exitFullscreen() : stage.requestFullscreen()
+    void result.catch(() => { setFullscreenError(true) })
   }
   return (
-    <section className={css.root} aria-label="创作方向">
-      <p className={css.tagline}>选一个方向，说出你的想法 —— AI 老师陪你把作品做出来</p>
-      <div className={css.grid}>
-        {WORKBENCH_DIRECTIONS.map((direction) => (
-          <button
-            key={direction.id}
-            type="button"
-            className={css.card}
-            style={accentStyle(direction)}
-            disabled={pendingId !== null}
-            aria-label={`${direction.title}：${direction.subtitle}`}
-            onClick={() => { pick(direction) }}
-          >
-            <span className={css.icon}><direction.Icon size={20} /></span>
-            <span className={css.text}>
-              <span className={css.title}>{direction.title}</span>
-              <span className={css.subtitle}>{direction.subtitle}</span>
-            </span>
+    <div ref={preview} className={css.preview}>
+      <header className={css.heading}>
+        <div className={css.name}>
+          <button type="button" className={css.kind} aria-label={t('gallery.back')} onClick={openDirections}>
+            <IconChevronLeftOutlineMedium size={18} />
+            {t('nav.directions')} <span> / </span>
+            {example === 'moon' || example === 'wave' || example === 'maze' ? t(`${example}.kind`) : t(`${item.id}.title`)}
           </button>
-        ))}
+          <h1>{t(`nav.${example}`)}</h1>
+        </div>
+        <button
+          type="button"
+          className={css.run}
+          aria-pressed={running}
+          onClick={() => { setRunning(!running) }}
+        >
+          {running ? <IconStopFillRegular size={20} /> : <IconTriangleRightFillRegular size={22} />}
+          {t(running ? 'stop' : 'run')}
+        </button>
+        {document.fullscreenEnabled && (
+          <button
+            type="button"
+            className={css.expand}
+            aria-label={t(expanded ? 'collapse' : 'expand')}
+            onClick={expand}
+          >
+            {expanded ? <IconCloseOutlineRegular size={22} /> : <IconFullscreenOutlineRegular size={22} />}
+          </button>
+        )}
+      </header>
+      {fullscreenError && <p role="status" className={css.status}>{t('fullscreenError')}</p>}
+      <div className={css.stage} data-example={example} data-playing={running} aria-label={t(`nav.${example}`)} role="group">
+        {example === 'moon' || !running ? (
+          <div className={`${css.art} wb-${example}`} data-running={running}>
+            {example === 'moon' && <Moon key={String(running)} running={running} t={t} />}
+          </div>
+        ) : <Demo example={example} t={t} />}
       </div>
-      {error !== null && <p role="alert" className={css.error}>{error}</p>}
-      <p className={css.hint}>没想好做什么也可以，直接在下面告诉我想做什么</p>
-    </section>
+    </div>
   )
 }
 
 /**
- * Brand headline for the standalone blank home.
- * @returns the workbench title with the brand gradient.
+ * Let students try an example before selecting an activity and drafting a prompt.
+ * @param props - Current selection, gallery actions, draft editor and translator.
+ * @returns The gallery or the current project above the composer.
  */
-export function WorkbenchHeadline() {
-  return (
-    <span
-      className={css.headline}
-      style={{ backgroundImage: 'linear-gradient(95deg, #4F6BFF 0%, #7C5CFF 45%, #E5489B 100%)' }}
-    >
-      少年 AI 工作台
-    </span>
-  )
-}
+export function WorkbenchHome({
+  example, directions, startRunning, favorites, toggleFavorite, showExample, closeDirections, openDirections, chooseDirection, t,
+}: Props) {
+  const [status, setStatus] = useState<Problem | 'pending' | null>(null)
+  const pending = status === 'pending'
+  const project = WORKBENCH_DIRECTIONS.find(item => item.example === example)
+  const pick = useCallback(async (item: Activity, prompt: string) => {
+    if (pending) return
+    setStatus('pending')
+    const problem = await chooseDirection(item.id, prompt).catch(() => 'failed' as const)
+    setStatus(problem)
+    if (problem === null && directions) showExample(item.example, false)
+  }, [pending, chooseDirection, directions, showExample])
+  const preview = useCallback((item: Activity) => { showExample(item.example, true) }, [showExample])
+  const createProject = useCallback((item: Activity) => { void pick(item, t(`${item.id}.opener`)) }, [pick, t])
+  if (!project) return null
 
-/**
- * Brand mark for the standalone blank home, replacing the default fish.
- * @param props - the owner-requested square edge size.
- * @returns a rounded gradient tile with a sparkle.
- */
-export function WorkbenchBrandMark({ size }: HeroBrandMarkOwnerProps) {
   return (
-    <svg width={size} height={size} viewBox="0 0 36 36" role="img" aria-label="少年 AI 工作台">
-      <defs>
-        <linearGradient id="wb-mark-gradient" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#4F6BFF" />
-          <stop offset="0.5" stopColor="#7C5CFF" />
-          <stop offset="1" stopColor="#E5489B" />
-        </linearGradient>
-      </defs>
-      <rect x="1" y="1" width="34" height="34" rx="10" fill="url(#wb-mark-gradient)" />
-      <path
-        d="M17.5 7.6l2.3 5.9 5.9 2.3-5.9 2.3-2.3 5.9-2.9-5.9-5.9-2.3 5.9-2.3z"
-        fill="#FFFFFF"
-        fillOpacity="0.96"
+    <section className={css.home} aria-label={t('nav.home')} data-gallery={directions}>
+      <ActivityGallery
+        visible={directions}
+        pending={pending}
+        favorites={favorites}
+        toggleFavorite={toggleFavorite}
+        preview={preview}
+        createProject={createProject}
+        close={closeDirections}
+        t={t}
       />
-      <circle cx="26.6" cy="9.4" r="1.7" fill="#FFD75E" />
-      <circle cx="9.8" cy="25.6" r="1.2" fill="#FFFFFF" fillOpacity="0.85" />
-    </svg>
+      {!directions && (
+        <>
+          <Preview key={example} item={project} startRunning={startRunning} openDirections={openDirections} t={t} />
+          <div className={css.ideas}>
+            {example === 'moon' || example === 'wave' || example === 'maze' ? (
+              <>
+                <h2><WorkbenchSidebarMark size={31} />{t(`${example}.question`)}</h2>
+                {ideas[example].map(idea => (
+                  <button
+                    key={idea}
+                    type="button"
+                    disabled={pending}
+                    onClick={() => { void pick(project, t(`${idea}.draft`)) }}
+                  >
+                    {t(`${idea}.label`)}
+                  </button>
+                ))}
+              </>
+            ) : (
+              <>
+                <h2><WorkbenchSidebarMark size={31} />{t('gallery.question')}</h2>
+                <button type="button" disabled={pending} onClick={() => { void pick(project, t(`${project.id}.starter`)) }}>
+                  {t('gallery.starter')}
+                </button>
+                <button type="button" disabled={pending} onClick={() => { void pick(project, t(`${project.id}.opener`)) }}>
+                  {t('gallery.fresh')}
+                </button>
+              </>
+            )}
+          </div>
+        </>
+      )}
+      {status !== null && <p className={css.status} role="status">{t(status)}</p>}
+    </section>
   )
 }

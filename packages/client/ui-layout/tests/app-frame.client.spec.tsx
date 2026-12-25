@@ -2,12 +2,13 @@
 import { contextMenuHook, responsiveHooks, themeHooks } from '@deepseek-ai/dsh-client-test-runtime'
 /** Frame interactions with a real store and explicitly driven browser measurements. */
 import type { GlobalStandardProps, RenderOpts } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { allowAllAccess, bindSnapshotSelector } from '@deepseek-ai/dsh-client-test-runtime'
+import { allowAllAccess, bindSnapshotSelector, makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { AppFrame } from '../src/client/AppFrame.tsx'
 import type { AppFrameProps } from '../src/client/AppFrame.tsx'
+import { dictionaries } from '../src/client/locales.ts'
 import type { MainPanelId, RightbarOwnerProps, SidebarOwnerProps } from '../src/client/index.ts'
 import { createLayoutStore } from '../src/client/stores.ts'
 import type { WorkspaceSnapshot } from '@deepseek-ai/dsh-api-workspace-controller/client'
@@ -92,8 +93,9 @@ function mountFrame(windowWidth = frameWidth, content?: AppFrameProps['renderSlo
     getSnapshot: () => instance.getSnapshot().panelInfo,
     subscribe: listener => instance.subscribe(listener),
   })
-  const element = () => (
+  const element = (locale: keyof typeof dictionaries = 'zh') => (
     <AppFrame
+      t={makeTranslate(dictionaries[locale])}
       useStore={useStore}
       actions={instance.actions}
       renderSlot={renderSlot}
@@ -107,14 +109,13 @@ function mountFrame(windowWidth = frameWidth, content?: AppFrameProps['renderSlo
       useWorkspaces={sel => sel(workspaceState)}
       {...allowAllAccess}
       {...responsiveHooks()} {...themeHooks()}
-      t={key => key === 'brand.localBuild' ? 'DSH Local Build' : key}
     />
   )
   const utils = render(element())
   const frame = utils.container.firstElementChild as HTMLElement
   return {
     ...utils, instance, frame, slotCalls,
-    rerenderFrame: () => { utils.rerender(element()) },
+    rerenderFrame: (locale?: keyof typeof dictionaries) => { utils.rerender(element(locale)) },
     rightOwner: () => slotCalls.findLast(c => c.key === 'rightbar')!.props as RightbarOwnerProps,
     sidebarOwner: () => slotCalls.findLast(c => c.key === 'sidebar')!.props as SidebarOwnerProps,
   }
@@ -209,9 +210,16 @@ describe('AppFrame', () => {
     expect(tracks(frame)[0]).toBeGreaterThan(0)
   })
 
-  it('localizes the product title without a configured build title', () => {
-    mountFrame()
-    expect(document.title).toBe('DSH Local Build')
+  it('follows the current language without a configured build title', () => {
+    const { rerenderFrame } = mountFrame()
+    expect(document.title).toBe('少年 AI 工作台')
+    rerenderFrame('en')
+    expect(document.title).toBe('Youth AI studio')
+    selectedSessionTitle = 'Moon'
+    rerenderFrame('en')
+    expect(document.title).toBe('Moon — Youth AI studio')
+    rerenderFrame('zh')
+    expect(document.title).toBe('Moon — 少年 AI 工作台')
   })
 
   it('follows the selected durable Session title', () => {
@@ -220,7 +228,7 @@ describe('AppFrame', () => {
     const { rerenderFrame } = mountFrame()
     expect(document.title).toBe('First — Product')
     selectedSessionTitle = 'Revised'
-    rerenderFrame()
+    rerenderFrame('en')
     expect(document.title).toBe('Revised — Product')
     selectedSession = undefined
     rerenderFrame()
@@ -312,7 +320,7 @@ describe('AppFrame', () => {
       expect(instance.getSnapshot().layoutInfo).toBe(layoutInfo)
       expect(tracks(frame)).toEqual([280, 0])
       expect(selectedSession).toBe(sessionId)
-      expect(document.title).toBe(panelId === null ? 'Session title — DSH Local Build' : 'DSH Local Build')
+      expect(document.title).toBe(panelId === null ? 'Session title — 少年 AI 工作台' : '少年 AI 工作台')
     }
   })
 })

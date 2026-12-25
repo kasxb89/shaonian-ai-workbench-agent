@@ -1,5 +1,5 @@
 ---
-description: "Youth AI Workbench direction cards, the workbench headline, and the brand mark on the blank session screen."
+description: "Youth AI studio home screen, interactive examples, project navigation, and draft prompts."
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-This package turns the blank session home into the Youth AI Workbench start screen. It fills the composer dock with twelve direction cards, replaces the hero headline with the workbench title, and replaces the hero mark with the workbench emblem. Choosing a card selects that direction's agent preset on the current blank session and seeds the matching opener into the composer; the card is presentation only and never sends a message itself.
+Youth AI studio gives blank sessions a dark blue home screen in Chinese or English. Try an interactive example for each of eighteen activities, start an editable draft, or open an existing session under **My projects**.
 
 ## Table of Contents
 
@@ -23,30 +23,38 @@ This package turns the blank session home into the Youth AI Workbench start scre
 <a id="use-this-package"></a>
 ## Use this package
 
-The shipped Web and Desktop compositions mount this package through the web-app bundle. No configuration is exposed: the direction roster is built in.
+Web and Desktop load this package through the web-app bundle. On startup, if session creation is allowed and no session is open, the workbench uses the most recent available workspace. You can try examples before choosing a workspace.
 
-### Direction behavior
+In the expanded sidebar, **My projects** switches between **Examples** and the workspace browser, which lists your workspaces and sessions.
 
-Each card maps one preset id and one opener. Choosing a card calls `agentPresets.select(sessionId, presetId)`, then writes the opener into the composer draft and focuses the editor. While the preset selection runs, every card is disabled. A selection failure shows the error line above the hint and re-enables the cards. The card grid renders only while the session is blank; once the first message leaves, the dock renders nothing.
+### Try an example
+
+Choose an example in the sidebar and select **Run**, or select **Try example** in **All activities**. Choose **Expand preview** to enter full screen in a supported browser and **Exit full screen** to return. **Stop** closes the example and resets its controls.
+
+The five categories cover coding, arts, study, games, and science and data. For example, students can program a Mars rover, turn the pages of a forest story, compare pizza fractions, follow a treasure map, or adjust a wave. The café and cat dialogues use preset responses, the school shop simulates checkout, and the rhythm example is silent. Practice text stays in the current example until it closes.
+
+### Start a draft
+
+**New project** and **All activities** open a gallery. Search by keyword, filter by category or use the star on a card to save an activity in this browser. Select **Create** to start with your own idea, or open a preview and choose a suggested edit or an example prompt. The workbench selects the matching agent preset for the current blank session, appends the prompt to any existing draft, and focuses the editor. Review the draft and send it when ready.
 
 ### Occupied slots
 
-The package occupies two hero slots and one composer dock slot: `conversation.hero.headline` as an additive layer, `conversation.hero.brand.mark` as a shadowing single occupant at priority `-1`, and `conversation.input.dock` as an additive list entry.
+The sidebar uses `sidebar.brand.mark`, `sidebar.brand.name`, `sidebar.session.action`, and `sidebar.workbench`. The home screen uses `conversation.hero.frame` and `conversation.input.placeholder` and keeps the standard composer.
 
 <a id="model-experience"></a>
 ## Model Experience
 
-None, as the package contributes browser presentation only; the chosen preset, not this package, defines what reaches the model.
+None, as examples run locally and choosing an activity only changes the preset and unsent draft.
 
 #### KV Cache effect
 
-None; this package neither assembles nor sends a provider request.
+None. This package does not build or send provider requests.
 
 ## Known Limitations and Deferred Work
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- **Preset ids must exist** — each card names a shipped agent preset id; a composition that drops a preset shows the selection error instead of a card-specific fallback.
+- Adding a prompt requires a workspace and an editable blank session. If the selected preset is unavailable, the workbench shows an error and leaves the draft unchanged.
 
 <a id="dev-note"></a>
 ### Dev Note

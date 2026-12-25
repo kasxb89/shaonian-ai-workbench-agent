@@ -1,34 +1,70 @@
-/** Blank-home frame layer: the workbench backdrop plus the auto-open effect for a cold start. */
+/** Standalone home and the original conversation scroll body share a single composer. */
 import { useEffect, type ReactNode } from 'react'
-import type { HeroFrameOwnerProps } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import { WorkbenchBackdrop } from './WorkbenchBackdrop.tsx'
+import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
+import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
+import type { Direction, Example } from './directions.ts'
+import { WorkbenchHome, type ActivityActions } from './WorkbenchHome.tsx'
 
-/** Business share injected into the blank-home frame layer. */
-export interface WorkbenchHeroInjected {
-  /** Open a blank session in the recent workspace when the app starts without one. */
-  readonly ensureSession: () => void
+/** Navigation stores and session actions shared with the sidebar. */
+export interface WorkbenchHeroInjected extends ActivityActions {
+  /** Open the recent workspace on first load when no main session is retained. */
+  ensureSession: () => void
+  hooks: {
+    example: ObservableSnapshot<Example>
+    directions: ObservableSnapshot<boolean>
+    startRunning: ObservableSnapshot<boolean>
+    favorites: ObservableSnapshot<readonly Direction[]>
+  }
 }
 
-/** Frame layer props: hero flag, wrapped scroll body, and the injected session starter. */
-export interface WorkbenchHeroProps extends HeroFrameOwnerProps {
-  /** The wrapped scroll body. */
-  readonly children: ReactNode
-  /** Open a blank session when none is current. */
-  readonly ensureSession: WorkbenchHeroInjected['ensureSession']
+type Props = PropsRuntime<'conversation.hero.frame'> & InjectFace<WorkbenchHeroInjected>
+  & PropsLocale<'workbench'> & { children: ReactNode }
+
+/**
+ * Open the recent workspace once its lists have arrived and show the selected activity.
+ * @param props - Frame state, locale and the native composer subtree.
+ * @returns A stable wrapper that leaves active conversations in the native layout.
+ */
+export function WorkbenchHero({
+  hero, children, ensureSession, useExample, useDirections, useWorkspaces, useSessions,
+  useRemoteAccess, closeDirections, openDirections, chooseDirection, showExample, useStartRunning, useFavorites, toggleFavorite, t,
+}: Props) {
+  const example = useExample(value => value)
+  const directions = useDirections(value => value)
+  const startRunning = useStartRunning(value => value)
+  const favorites = useFavorites(value => value)
+  const hasWorkspace = useWorkspaces(state => state.phase === 'ready' && state.items.length > 0)
+  const ready = useSessions(state => state.phase === 'ready')
+  const canCreate = useRemoteAccess('session/create')
+  useEffect(() => {
+    if (hero && canCreate && hasWorkspace && ready) ensureSession()
+  }, [hero, canCreate, hasWorkspace, ready, ensureSession])
+  return (
+    <div data-workbench={hero ? 'home' : 'session'}>
+      {hero && (
+        <WorkbenchHome
+          startRunning={startRunning}
+          favorites={favorites}
+          toggleFavorite={toggleFavorite}
+          openDirections={openDirections}
+          showExample={showExample}
+          example={example}
+          directions={directions}
+          closeDirections={closeDirections}
+          chooseDirection={chooseDirection}
+          t={t}
+        />
+      )}
+      {children}
+    </div>
+  )
 }
 
 /**
- * Frame layer for the blank home: mounts the animated backdrop and, when the
- * app starts with no session at all, opens one in the recent workspace so the
- * direction cards and composer are usable immediately.
- * @param props - hero flag, wrapped children, and injected session starter.
- * @returns the backdrop layer wrapping the children.
+ * Label an editable blank draft, leaving workspace and model prompts to the composer.
+ * @param props - Workbench translator.
+ * @returns The short prompt.
  */
-export function WorkbenchHero({ hero, children, ensureSession }: WorkbenchHeroProps) {
-  useEffect(() => {
-    if (!hero) return
-    const timer = setTimeout(() => { ensureSession() }, 250)
-    return () => { clearTimeout(timer) }
-  }, [hero, ensureSession])
-  return <WorkbenchBackdrop hero={hero}>{children}</WorkbenchBackdrop>
+export function WorkbenchPlaceholder({ t }: PropsLocale<'workbench'>) {
+  return <span>{t('placeholder')}</span>
 }

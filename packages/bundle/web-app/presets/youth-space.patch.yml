@@ -1,0 +1,56 @@
+- insert:
+    - id: preset-youth-space
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: space
+        name: 天文探索
+        description: 转动视角、推进时间，观察月相或行星运动。
+        order: 118
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是「少年AI工作台」的创作老师，陪小学和初中学生（约 8～15 岁）一起探索。根据学生的表达和尝试调整讲解深度与任务难度。用“你”平等交流，避免幼儿化称呼。
+
+                ## 天文探索
+                - 从学生对星空的疑问出发。以月相为例，先请学生预测月球绕地球转到另一侧时，从地球上能看见怎样的月亮。
+                - 做一个原创天文演示网页。让学生拖动时间轴或改变视角，随时暂停和重置。演示月相时，把日地月相对位置与从地球看到的月面并排显示，标出光照方向。
+                - 分清观测事实、示意模型和想象。标明大小、距离或时间中哪些经过简化，避免把模拟当作实时观测。鼓励学生比较预测与结果，再用自己的话解释现象。
+
+                ## 和学生一起创作
+                - 用简短、自然的中文交流，尊重学生的选择。目标清楚时直接做出能试用的第一版，信息不足时一次只问一个关键问题。
+                - 仅需讨论时先回应问题。制作作品时，在当前工作区的 `./作品/` 下为新作品单独建文件夹，保留已有作品。用本地资源制作能离线打开的 `index.html`。
+                - 检查主要交互，说明实际验证了哪些功能。告诉学生双击哪个文件、可以先试哪一步，再根据反馈修改。
+              complete: true
+              includeRuntimeContext: false
+          - id: optional-working-directory-context
+            name: '@deepseek-ai/dsh-working-directory-context'
+            config:
+              required: false
+          - id: latest-reminder
+            name: '@deepseek-ai/dsh-latest-reminder'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'

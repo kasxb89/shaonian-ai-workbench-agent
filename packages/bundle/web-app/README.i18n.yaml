@@ -30,11 +30,11 @@
   en: df205a26b6d49168
   zh: e46ed7cf9e06248a
 /deepseek-ai-dsh-web-app/use-this-package/per-session-agent-setup:
-  en: d231037c0d8ba41d
-  zh: e4aa05851bfaaf77
+  en: fee7f7d1e98c5926
+  zh: e59a2d81c57b7204
 /deepseek-ai-dsh-web-app/understand-the-implementation:
-  en: 305b481f4b8e4588
-  zh: b437f7f39f64210d
+  en: 87accc7cb9a63075
+  zh: 84cf71a8d5ce4df1
 /deepseek-ai-dsh-web-app/understand-the-implementation/patch-semantics:
   en: 546fd6fbac5ad310
   zh: ef224714fbb1e466
@@ -45,8 +45,8 @@
   en: 7877e9da8aaa5151
   zh: 3e96acf88f81baf2
 /deepseek-ai-dsh-web-app/understand-the-implementation/source-map:
-  en: 58adabdeffaf340e
-  zh: 021351c7361e8833
+  en: 27064f3d9e0943e1
+  zh: 7254faf235560899
 /deepseek-ai-dsh-web-app/further-exploration:
   en: f81694f7424e2988
   zh: 6643f9227039e228
@@ -77,6 +77,18 @@
 /deepseek-ai-dsh-web-app/model-experience/creator-persona/kv-cache-effect:
   en: d0825b48e8703dcd
   zh: 4afb139ba7da5bbe
+/deepseek-ai-dsh-web-app/model-experience/youth-presets:
+  en: c9d126d553c1a221
+  zh: 0631563d32b00603
+/deepseek-ai-dsh-web-app/model-experience/youth-presets/what-the-model-sees:
+  en: 0bb86567cc4e3d18
+  zh: f95254cb38245c4a
+/deepseek-ai-dsh-web-app/model-experience/youth-presets/token-effect:
+  en: 5a132a38b136f5f6
+  zh: 33428a487def9812
+/deepseek-ai-dsh-web-app/model-experience/youth-presets/kv-cache-effect:
+  en: fbae8e509323206c
+  zh: 213d73f77d9224ad
 /deepseek-ai-dsh-web-app/model-experience/web-runtime-variable:
   en: 623bf8a0bf05599d
   zh: 398ded2e7b20c1ea

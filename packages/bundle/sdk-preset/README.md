@@ -1,5 +1,5 @@
 ---
-description: "SDK profile whose Agents mount the agent presets the Web app ships, so an SDK client runs the Standard, Chat, PTC, Minimal, or Creator composition with the same child rows as the Web app."
+description: "Use the Web app’s general and youth presets from an SDK client with the same child plugins."
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Use `dsh --profile sdk-preset` when an SDK client needs Agents composed like the Web app's agent presets. The profile layers this bundle over `dsh-base` and `dsh-sdk-app`: it switches off the Host rows that the presets declare and enables the preset registry with the five declarations the Web bundle ships (`standard`, `chat`, `ptc`, `minimal`, `cordis`). Each new Session mounts the registry default, `standard` unless a launch patch selects another. Live configuration reload runs as in the Web app. The `sdk` profile is unchanged and keeps composing its Agent on the Host.
+Use `dsh --profile sdk-preset` to select any of the Web app’s five general presets or 18 youth presets from an SDK client. The profile layers this bundle over `dsh-base` and `dsh-sdk-app`, disables duplicate Host rows and enables the preset registry. New Sessions use `standard` unless a launch patch selects another preset. Live configuration reload works as in the Web app. The `sdk` profile still composes its Agent on the Host.
 
 ## Table of Contents
 
@@ -40,6 +40,8 @@ A launch patch selects the preset new Sessions of the process mount by restating
     default: ptc
 ```
 
+For a youth preset, set `default` to its `config.id`, such as `writing` for the writing workshop. A patch that edits the declaration targets the row id `preset-youth-writing`.
+
 A created Session records its preset. A resumed Session mounts the preset its log records, whatever the current default; a Session that records none, such as one the `sdk` profile wrote, mounts the default and records it with its next turn. Subagents join their parent's preset. A default or a recorded preset that no row declares fails the request; the server does not compose that Agent from Host rows.
 
 The profile runs live configuration reload, as the Web app does and the `sdk` profile does not. A `plugin_manager` change, or an edit of the profile's `cordis.patch.yml`, applies to the running process: a bundle the model enables offers its tools from the next step of the same turn, and an edited preset declaration composes the Sessions created afterwards while a running Session keeps the composition it started with.
@@ -49,7 +51,7 @@ Rows fall into two groups for patches:
 | Target | Rows | How a patch reaches them |
 |---|---|---|
 | Host services | model adapters, MCP clients, sandbox policy, persistence, `llm-retry`, `action-cards`, `subagent-model-selection-settings`, the registry row | By id, as in the `sdk` profile |
-| Agent rows | the child rows of a preset, such as `persona`, `tool-web`, `tool-subagent`, `compaction-basic` | By restating the `config` of the declaration row `preset-<id>` |
+| Agent rows | the child rows of a preset, such as `persona`, `tool-web`, `tool-subagent`, `compaction-basic` | By restating the `config` of the declaration row, such as `preset-standard` or `preset-youth-writing` |
 
 A patch replaces the whole `config` of the row it names, so a patch on `preset-standard` restates `id`, `order` and the complete `plugins` list. Read the shipped list with `dsh --profile sdk-preset --dump-default-config`, edit the child rows, and write the result back. A patch on the Host row that shares a child's id, such as `tool-web`, changes a row this profile keeps switched off. `system-prompt.personaSuffix` does not reach an Agent either, because a preset's `persona` row replaces the Host persona; set `suffix` on that child row instead.
 
@@ -105,7 +107,7 @@ The system prompt sections, tool names and schemas, runtime context, skill catal
 
 #### Token effect
 
-That of the selected preset: `standard` and `cordis` send the full tool roster, `ptc` sends `run_code` with the generated tool SDK section, and `chat` and `minimal` send a complete persona and their few tools. The [Chat preset](../web-app/README.md#use-this-package) limits the SDK Agent to the same Web tools even when the Host adds other tools.
+That of the selected preset: `standard` and `cordis` send the full tool roster, `ptc` sends `run_code` with the generated tool SDK section, and `chat`, `minimal` and the [youth presets](../web-app/README.md#model-experience) send a complete persona and their own tools. The [Chat preset](../web-app/README.md#use-this-package) limits the SDK Agent to the same Web tools even when the Host adds other tools.
 
 #### KV Cache effect
 

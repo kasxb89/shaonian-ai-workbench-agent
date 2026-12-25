@@ -10,7 +10,7 @@ import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
  * the snapshots pin the shell chrome itself.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, waitFor } from '@testing-library/react'
 import { SlotTestRuntime, usePinnedBrowserLanguages } from '@deepseek-ai/dsh-client-test-runtime'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import { en as commonEn } from '@deepseek-ai/dsh-client-locale/src/locales/en.ts'
@@ -41,7 +41,8 @@ afterEach(() => {
 async function bench(options: { locale?: 'en' } = {}) {
   const runtime = await SlotTestRuntime.create()
   runtime.ctx.provide('shortcuts', { catalog: createSnapshotStore([]) } as never)
-  runtime.ctx.provide('layout', { toggleSidebar: vi.fn() })
+  const toggleSidebar = vi.fn()
+  runtime.ctx.provide('layout', { toggleSidebar })
   runtime.ctx.provide('uiWorkspace', { startSession: vi.fn() } as never)
   const locale = new LocaleRuntime(runtime.ctx)
   locale.register('common', { zh: commonZh, en: commonEn })
@@ -50,7 +51,7 @@ async function bench(options: { locale?: 'en' } = {}) {
   runtime.slots.installLocale(locale)
   await runtime.declare({ 'sidebar': { kind: 'single', scope: 'root' } })
   await runtime.mount({ inject: [...inject], apply })
-  return { runtime, locale }
+  return { runtime, locale, toggleSidebar }
 }
 
 describe('sidebar shell snapshots', () => {
@@ -81,6 +82,27 @@ describe('sidebar shell snapshots', () => {
     expect(layer?.children).toHaveLength(1)
     expect(layer?.firstElementChild?.getAttribute('aria-label')).toBe('New session')
     expect(layer?.firstElementChild?.tagName).toBe('BUTTON')
+    await runtime.dispose()
+  })
+
+  it('keeps the original browser inside a workbench and only dismisses an open drawer', async () => {
+    const { runtime, toggleSidebar } = await bench()
+    const slot = runtime.renderSlot('sidebar', { collapsed: false, width: 300, drawer: false, animating: false })
+    let unmount!: () => void
+    act(() => {
+      unmount = runtime.slots.register({ name: 'sidebar.workbench', id: 'navigation' },
+        ({ children, closeDrawer }) => <section><button type="button" onClick={closeDrawer}>Home</button>{children}</section>)
+    })
+    const home = await slot.view.findByRole('button', { name: 'Home' })
+    expect(home.parentElement?.querySelector('[data-sidebar-scrollport]')).toBeTruthy()
+    fireEvent.click(home)
+    expect(toggleSidebar).not.toHaveBeenCalled()
+    slot.update({ collapsed: false, width: 300, drawer: true, animating: false })
+    fireEvent.click(home)
+    expect(toggleSidebar).toHaveBeenCalledOnce()
+    act(() => { unmount() })
+    await waitFor(() => { expect(slot.view.queryByRole('button', { name: 'Home' })).toBeNull() })
+    expect(slot.container.querySelector('[data-sidebar-scrollport]')).toBeTruthy()
     await runtime.dispose()
   })
 

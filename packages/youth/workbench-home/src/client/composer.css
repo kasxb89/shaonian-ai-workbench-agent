@@ -1,0 +1,148 @@
+/* Keep the toolbar below the draft even when its model picker wraps.
+   The primary action belongs to that toolbar and sits beside the last line. */
+[data-conversation-root] [data-composer-bar] {
+  --wb-action-height: 44px;
+  --wb-action-width: 56px;
+  --wb-action-inset: 8px;
+  --wb-action-gap: 5px;
+  --wb-draft-height: calc(var(--wb-action-height) + 2 * var(--wb-action-inset));
+  --wb-draft-line: calc(26px + var(--dsh-content-font-delta, 0px));
+  --wb-draft-pad: calc((var(--wb-draft-height) - var(--wb-draft-line)) / 2);
+  --wb-draft-start: 20px;
+  --wb-draft-end: calc(var(--wb-action-width) + 2 * var(--wb-action-inset));
+  --dsw-alias-label-primary: var(--wb-ink);
+  --dsw-alias-label-secondary: var(--wb-muted);
+  --dsw-alias-label-caption: var(--wb-muted);
+  --dsw-specific-selector: var(--wb-panel);
+  --dsw-alias-interactive-bg-hover-solid: var(--wb-line);
+}
+
+[data-conversation-root] [data-composer-bar='hero'] {
+  padding-inline: var(--wb-composer-inset, 16px);
+  --dsh-composer-card-max-width: 100%;
+}
+
+[data-conversation-root] [data-composer-card] {
+  gap: var(--wb-action-gap);
+  padding-top: 0;
+  color: var(--wb-ink);
+  background: transparent;
+  box-shadow: none;
+  font-size: max(16px, var(--dsh-content-font-size, 14px));
+  line-height: var(--wb-draft-line);
+  --dsw-alias-border-l4: var(--wb-muted);
+}
+
+[data-conversation-root] [data-composer-card] > [data-input-scroll] {
+  margin: 0;
+  border-radius: 14px;
+  background: var(--wb-panel);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--wb-muted) 64%, var(--wb-line));
+}
+
+[data-conversation-root] [data-composer-card] > [data-input-scroll]:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--wb-muted);
+}
+
+/* Without a workspace, the card's dashed picker outline follows the draft. */
+[data-conversation-root] [data-composer-card]::after {
+  bottom: auto;
+  height: var(--wb-draft-height);
+  border-radius: 14px;
+}
+
+[data-conversation-root] [data-input-scroll]:has([data-composer-input][aria-haspopup='menu']):not(:focus-within) {
+  box-shadow: none;
+}
+
+[data-conversation-root] [data-composer-card] [data-composer-input] {
+  min-height: var(--wb-draft-height);
+  padding: var(--wb-draft-pad) var(--wb-draft-end) var(--wb-draft-pad) var(--wb-draft-start);
+}
+
+[data-conversation-root] [data-composer-input][contenteditable='true']:not([data-composer-chip-selected]) {
+  caret-color: var(--wb-lime);
+}
+
+[data-conversation-root] [data-composer-card] [data-composer-placeholder] {
+  inset: 50% var(--wb-draft-end) auto var(--wb-draft-start);
+  transform: translateY(-50%);
+  font-weight: 500;
+}
+
+[data-conversation-root] [data-composer-input][aria-disabled='true'] + [data-composer-placeholder] {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+[data-conversation-root] [data-composer-tools] {
+  position: relative;
+  gap: 6px;
+  padding: 0 2px;
+  font-size: var(--dsh-content-font-size, 14px);
+  line-height: calc(24px + var(--dsh-content-font-delta, 0px));
+}
+
+[data-conversation-root] [data-composer-tools] [data-composer-primary] {
+  position: absolute;
+  bottom: calc(100% + var(--wb-action-gap) + var(--wb-action-inset));
+  right: var(--wb-action-inset);
+  width: var(--wb-action-width);
+  height: var(--wb-action-height);
+  border-radius: 10px;
+  background: var(--wb-lime);
+  color: var(--wb-bg);
+}
+
+[data-conversation-root] [data-composer-primary] > [data-icon='dsw-icon-paper-plane-outline-medium'] {
+  width: 25px;
+  height: 25px;
+}
+
+[data-conversation-root] [data-composer-tools] [data-composer-primary]:disabled:not([data-sending]) {
+  opacity: 0.78;
+}
+
+[data-conversation-root] [data-composer-tools] [data-composer-primary]:focus-visible {
+  outline: 2px solid var(--wb-ink);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  [data-conversation-root] [data-composer-tools] [data-composer-primary]:enabled:hover {
+    background: color-mix(in srgb, var(--wb-lime) 78%, var(--wb-ink));
+  }
+}
+
+[data-conversation-root] [data-composer-tools] [data-composer-primary]:enabled:active {
+  background: color-mix(in srgb, var(--wb-lime) 86%, var(--wb-bg));
+}
+
+[data-conversation-root][data-phase='active'] {
+  --dsw-alias-bg-base: var(--wb-bg);
+  --dsw-alias-label-primary: var(--wb-ink);
+  --dsw-alias-label-secondary: var(--wb-muted);
+  --dsw-alias-border-l3: var(--wb-line);
+}
+
+[data-conversation-root] [data-chat-flow] {
+  color: var(--wb-ink);
+  --dsw-specific-bubble: var(--wb-panel);
+  --dsw-alias-label-caption: var(--wb-muted);
+}
+
+[data-conversation-root] [data-chat-flow] [data-message-bubble] {
+  border: 1px solid var(--wb-line);
+  border-radius: 16px 16px 4px 16px;
+}
+
+@media (max-width: 560px) {
+  [data-conversation-root] [data-composer-bar] {
+    --wb-action-width: 44px;
+    --wb-action-inset: 6px;
+    --wb-draft-start: 14px;
+    --wb-composer-inset: 10px;
+  }
+}

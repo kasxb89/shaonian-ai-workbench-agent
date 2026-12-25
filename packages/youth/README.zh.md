@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-youth 组承载叠加在原版 Harness 之上的少年 AI 工作台产品层：把空白会话页改造成面向小创作者的创作方向选择页的呈现插件与组合包。本组包只新增浏览器界面与产品组合；agent 循环、工具与会话模型仍留在各自所属的包组中。
+youth 组为 Harness 浏览器界面添加互动示例、创作方向选择和作品导航。智能体循环、工具和会话模型仍由各自所属的包组维护。
 
 ## 目录
 
@@ -21,7 +21,7 @@ youth 组承载叠加在原版 Harness 之上的少年 AI 工作台产品层：�
 
 | 包 | 职责 |
 |---|---|
-| [`workbench-home`](workbench-home/README.md) | 空白首页的创作方向卡片、工作台标题与品牌徽标 |
+| [`workbench-home`](workbench-home/README.zh.md) | 工作台首页、侧栏导航和可编辑的创作草稿 |
 
 <a id="dev-note"></a>
 ## 开发备注

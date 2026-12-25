@@ -97,7 +97,17 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
      * Declared by this package's 'sidebar' entry.
      */
     'sidebar.session.action': { kind: 'hoc'; scope: 'root'; owner: SidebarSessionActionOwnerProps }
+    /** Optional navigation around the existing panel and Workspace browser. */
+    'sidebar.workbench': { kind: 'hoc'; scope: 'root'; owner: SidebarWorkbenchOwnerProps }
   }
+}
+
+/** Column state and dismissal for a custom navigation layer. */
+export interface SidebarWorkbenchOwnerProps {
+  /** Both the expanded sidebar and the mobile drawer have room for full labels. */
+  wide: boolean
+  /** Dismiss an open mobile drawer without changing the desktop rail. */
+  closeDrawer: () => void
 }
 
 /** Geometry supplied to the sidebar brand-mark occupant. */
@@ -258,6 +268,8 @@ export type SidebarRootInjected = {
     entryPins: ObservableSnapshot<readonly string[]>
     /** Whether `sidebar.panellist.actions` has registrations. */
     entryActions: ObservableSnapshot<boolean>
+    /** Whether a navigation layer wraps the panel and Workspace browser. */
+    workbench: ObservableSnapshot<boolean>
   }
 }
 
@@ -277,5 +289,6 @@ export type SidebarRootComponentProps =
     | 'sidebar.settings'
     | 'sidebar.footer.action'
     | 'sidebar.session.action'
+    | 'sidebar.workbench'
   >
   & PropsRenderFactories & InjectFace<SidebarRootInjected> & PropsLocale<'sidebar'>

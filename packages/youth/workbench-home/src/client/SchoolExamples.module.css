@@ -1,0 +1,399 @@
+.scene {
+  --gap: clamp(8px, 3cqmin, 20px);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  padding: clamp(10px, 4cqmin, 32px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  color: var(--wb-ink);
+  background: var(--wb-bg);
+  font-size: clamp(14px, 4.5cqmin, 21px);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.scene button,
+.prompt input {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: max(34px, 2.4em);
+  border-radius: 9px;
+  border: 1px solid var(--wb-line);
+  padding: 0.3em 0.6em;
+  color: var(--wb-ink);
+  background: var(--wb-panel);
+  font: inherit;
+}
+
+.scene button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.scene button:disabled {
+  cursor: default;
+  color: var(--wb-muted);
+  background: transparent;
+}
+
+.scene button[aria-pressed='true'],
+.scene .next {
+  background: var(--wb-lime);
+  color: var(--wb-bg);
+  border-color: var(--wb-lime);
+}
+
+.scene :is(input, button):focus-visible {
+  outline: 2px solid var(--wb-ink);
+  outline-offset: 2px;
+}
+
+.lesson,
+.row,
+.prompt,
+.answers,
+.pizzaShop,
+.gallery,
+.planets {
+  min-width: 0;
+  display: grid;
+  gap: var(--gap);
+}
+
+.row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.row button,
+.planets button {
+  padding-inline: 2px;
+}
+
+.scene[data-lesson='writing'] {
+  background: radial-gradient(ellipse at top left, #203962, var(--wb-bg) 80%);
+}
+
+.lesson {
+  align-self: center;
+  width: min(100%, 36em);
+}
+
+.prompt {
+  gap: 0.4em;
+}
+
+.prompt input {
+  width: 100%;
+  padding-inline: 0.8em;
+  background: var(--wb-bg);
+  border-color: var(--wb-muted);
+}
+
+.prompt input::placeholder,
+.hint {
+  color: var(--wb-muted);
+}
+
+.line,
+.kicker,
+.amount span {
+  color: var(--wb-lime);
+}
+
+.line {
+  min-height: 2.9em;
+  overflow-wrap: anywhere;
+}
+
+.sample,
+.counter {
+  display: grid;
+  align-items: center;
+  gap: var(--gap);
+  grid-template-columns: 20% 1fr;
+}
+
+.sample svg,
+.counter svg {
+  width: 100%;
+  max-height: 30cqh;
+}
+
+.sample {
+  font-size: 1.15em;
+}
+
+.scene[data-lesson='english'] {
+  background: radial-gradient(ellipse at top left, #503032, var(--wb-bg) 78%);
+}
+
+.counter {
+  grid-template-columns: 25% 1fr;
+}
+
+.hint {
+  margin-top: 0.35em;
+}
+
+.title {
+  font-size: clamp(17px, 6cqmin, 30px);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.answers button {
+  padding-block: 0.55em;
+}
+
+.pizzaShop {
+  width: min(100%, 34em);
+  grid-template-rows: auto minmax(120px, 1fr) auto auto;
+  text-align: center;
+}
+
+.plate {
+  display: grid;
+  container-type: size;
+  place-items: center;
+}
+
+.pizza {
+  position: relative;
+  width: min(96cqmin, 480px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--wb-panel);
+  box-shadow: 0 0 0 3px var(--wb-line);
+}
+
+.pizza .slice,
+.pizza .slice[aria-pressed='true'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  corner-shape: round;
+  background: transparent;
+}
+
+.slice svg {
+  display: block;
+  width: 100%;
+}
+
+.slice[aria-pressed='true'] svg {
+  transform: translateY(-2%);
+}
+
+.slice[aria-pressed='false'] svg {
+  opacity: 0.74;
+}
+
+.pizza .slice:focus-visible {
+  outline-offset: -3px;
+  outline-width: 4px;
+}
+
+.amount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+}
+
+.amount span {
+  flex: none;
+  font-size: 1.25em;
+}
+
+.amount[data-done='true'] {
+  color: var(--wb-lime);
+}
+
+.gallery {
+  width: min(100%, 48em);
+  grid-template-rows: 1fr auto;
+}
+
+.slide {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 45% 1fr;
+  gap: var(--gap);
+}
+
+.slide .title {
+  font-size: clamp(21px, 8cqmin, 42px);
+  margin-block: 0.15em 0.3em;
+}
+
+.specimen {
+  width: 100%;
+  max-height: 68cqh;
+}
+
+.scene[data-lesson='space'] {
+  background:
+    radial-gradient(1px 1px at 25% 35%, #fff9, transparent) 0 0 / 82px 43px,
+    radial-gradient(1.5px 1.5px at 62% 83%, #e6deffa1, transparent) 0 0 / 139px 117px,
+    radial-gradient(ellipse at left, #232852, var(--wb-bg) 78%);
+}
+
+.planets {
+  gap: calc(var(--gap) * 0.7);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.globe {
+  position: relative;
+  justify-self: center;
+  width: min(66%, 52cqh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.globe::before,
+.globe svg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  corner-shape: round;
+}
+
+.globe::before {
+  content: '';
+  z-index: 1;
+  background: radial-gradient(circle at 29% 25%, #ffffff4a, transparent 36%, #0e12273b 55%, #06091cec 82%);
+  box-shadow: inset 1px 1px 4px #fff5, 0 0 40px #819dff24;
+}
+
+.globe[data-planet='mercury'] {
+  background:
+    radial-gradient(circle at 30% 40%, #887874 8%, #c4b7a5 9%, transparent 10%),
+    radial-gradient(circle at 64% 22%, #988884 6%, transparent 7%),
+    radial-gradient(circle at 52% 72%, #8a7870 10%, #c4b7a5 11%, transparent 12%), #b9aea3;
+}
+
+.globe[data-planet='venus'] {
+  background: repeating-linear-gradient(24deg, #e6ac61, #f5d594 10%, #da8d51 21%);
+}
+
+.globe[data-planet='earth'] {
+  background: #3479ec;
+}
+
+.globe[data-planet='mars'] {
+  background:
+    radial-gradient(ellipse 43% 12% at 54% 0, #ffead8 26%, transparent 45%),
+    radial-gradient(ellipse 52% 12% at 37% 56%, #963d27 26%, transparent 70%),
+    repeating-linear-gradient(165deg, #db6a42, #fa935c 22%, #b0442a 45%);
+}
+
+.globe[data-planet='jupiter'] {
+  background:
+    radial-gradient(ellipse 19% 9% at 39% 64%, #be583c 42%, #ffd0a1 59%, transparent 70%),
+    repeating-linear-gradient(5deg, #ab7256, #eab785 10%, #ffdfbd 12% 15%, #9a5340 22%, #f4d6ad 29%);
+}
+
+.globe[data-planet='saturn'] {
+  background: repeating-linear-gradient(-15deg, #d1a563, #ffde98 14%, #e8ba75 19%);
+}
+
+.globe[data-planet='saturn']::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 32% -34%;
+  border-radius: 50%;
+  corner-shape: round;
+  border: max(4px, 1.6cqmin) solid #efcb96de;
+  box-shadow: 0 0 0 2px #b18b5999;
+  transform: rotate(-15deg);
+  clip-path: polygon(0 0, 21% 0, 21% 50%, 79% 50%, 79% 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.globe[data-planet='uranus'] {
+  background: linear-gradient(85deg, #67c5cf, #a4e5e6 38%, #5ab7cf);
+}
+
+.globe[data-planet='neptune'] {
+  background: repeating-linear-gradient(15deg, #2850b8, #4e72e6 16%, #748ff1 19%, #2148b8 32%);
+}
+
+@container (width < 880px) {
+  .planets {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (width < 480px) {
+  .slide {
+    grid-template-columns: 1fr;
+    align-content: center;
+    gap: 4px;
+    text-align: center;
+  }
+
+  .specimen {
+    max-height: 29cqh;
+  }
+
+  .globe {
+    width: min(48%, 26cqh);
+  }
+
+  .slide .title {
+    margin-block: 0;
+  }
+
+  .gallery .row {
+    grid-template-columns: 1fr 1.3fr 1.3fr;
+  }
+
+  .sample {
+    font-size: 1em;
+  }
+
+  .planets button {
+    font-size: clamp(13px, 4.4cqw, 1em);
+  }
+}
+
+@container (width < 360px) and (height < 320px) {
+  .specimen {
+    max-height: 21cqh;
+  }
+
+  .globe {
+    width: 20cqh;
+  }
+}
+
+@media (hover: hover) {
+  .scene button:hover:enabled {
+    border-color: var(--wb-lime);
+  }
+
+  .answers button:hover,
+  .scene .next:hover,
+  .scene button[aria-pressed='true']:hover {
+    color: var(--wb-bg);
+    background: var(--wb-ink);
+  }
+
+  .pizza .slice[aria-pressed]:hover {
+    background: transparent;
+  }
+
+  .pizza .slice:hover svg {
+    opacity: 1;
+  }
+}
