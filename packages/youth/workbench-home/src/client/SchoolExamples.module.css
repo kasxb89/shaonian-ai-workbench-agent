@@ -1,8 +1,9 @@
 .scene {
-  --gap: clamp(8px, 3cqmin, 20px);
+  --gap: clamp(8px, 2.6cqmin, 18px);
   position: absolute;
   inset: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   padding: clamp(10px, 4cqmin, 32px);
   overflow: auto;
@@ -10,7 +11,7 @@
   scrollbar-width: thin;
   color: var(--wb-ink);
   background: var(--wb-bg);
-  font-size: clamp(14px, 4.5cqmin, 21px);
+  font-size: clamp(14px, 4.2cqmin, 18px);
   line-height: 1.45;
   font-variant-numeric: tabular-nums;
 }
@@ -19,8 +20,8 @@
 .prompt input {
   box-sizing: border-box;
   min-width: 0;
-  min-height: max(34px, 2.4em);
-  border-radius: 9px;
+  min-height: max(40px, 2.5em);
+  border-radius: 11px;
   border: 1px solid var(--wb-line);
   padding: 0.3em 0.6em;
   color: var(--wb-ink);
@@ -36,18 +37,18 @@
 .scene button:disabled {
   cursor: default;
   color: var(--wb-muted);
-  background: transparent;
+  background: var(--wb-bg);
 }
 
 .scene button[aria-pressed='true'],
 .scene .next {
-  background: var(--wb-lime);
-  color: var(--wb-bg);
-  border-color: var(--wb-lime);
+  background: var(--wb-blue);
+  color: var(--wb-panel);
+  border-color: var(--wb-blue);
 }
 
 .scene :is(input, button):focus-visible {
-  outline: 2px solid var(--wb-ink);
+  outline: 2px solid var(--wb-blue);
   outline-offset: 2px;
 }
 
@@ -73,7 +74,11 @@
 }
 
 .scene[data-lesson='writing'] {
-  background: radial-gradient(ellipse at top left, #203962, var(--wb-bg) 80%);
+  background: linear-gradient(150deg, #deefff, var(--wb-bg) 58%, var(--wb-panel));
+}
+
+.scene[data-lesson='slides'] {
+  background: linear-gradient(145deg, #e8faf5, var(--wb-panel));
 }
 
 .lesson {
@@ -88,8 +93,8 @@
 .prompt input {
   width: 100%;
   padding-inline: 0.8em;
-  background: var(--wb-bg);
-  border-color: var(--wb-muted);
+  min-height: 46px;
+  border-color: color-mix(in srgb, var(--wb-muted) 50%, var(--wb-line));
 }
 
 .prompt input::placeholder,
@@ -100,7 +105,8 @@
 .line,
 .kicker,
 .amount span {
-  color: var(--wb-lime);
+  color: var(--wb-blue);
+  font-weight: 500;
 }
 
 .line {
@@ -127,7 +133,7 @@
 }
 
 .scene[data-lesson='english'] {
-  background: radial-gradient(ellipse at top left, #503032, var(--wb-bg) 78%);
+  background: linear-gradient(145deg, #fff0dd, #fffaf5 45%, var(--wb-panel));
 }
 
 .counter {
@@ -146,6 +152,12 @@
 
 .answers button {
   padding-block: 0.55em;
+  text-align: start;
+  padding-inline: 1em;
+}
+
+.scene[data-lesson='math'] {
+  background: linear-gradient(150deg, #eff9ec, var(--wb-bg) 70%);
 }
 
 .pizzaShop {
@@ -167,7 +179,7 @@
   border-radius: 50%;
   corner-shape: round;
   background: var(--wb-panel);
-  box-shadow: 0 0 0 3px var(--wb-line);
+  box-shadow: 0 0 0 5px var(--wb-panel), 0 6px 16px #33582133;
 }
 
 .pizza .slice,
@@ -193,7 +205,7 @@
 }
 
 .slice[aria-pressed='false'] svg {
-  opacity: 0.74;
+  opacity: 0.8;
 }
 
 .pizza .slice:focus-visible {
@@ -214,7 +226,7 @@
 }
 
 .amount[data-done='true'] {
-  color: var(--wb-lime);
+  color: var(--wb-blue);
 }
 
 .gallery {
@@ -240,10 +252,19 @@
 }
 
 .scene[data-lesson='space'] {
+  color: white;
   background:
     radial-gradient(1px 1px at 25% 35%, #fff9, transparent) 0 0 / 82px 43px,
     radial-gradient(1.5px 1.5px at 62% 83%, #e6deffa1, transparent) 0 0 / 139px 117px,
-    radial-gradient(ellipse at left, #232852, var(--wb-bg) 78%);
+    radial-gradient(ellipse at left, #273d79, #101936 78%);
+}
+
+.scene[data-lesson='space'] .kicker {
+  color: #a4ddff;
+}
+
+.planets button:focus-visible {
+  outline-color: white;
 }
 
 .planets {
@@ -328,13 +349,13 @@
   background: repeating-linear-gradient(15deg, #2850b8, #4e72e6 16%, #748ff1 19%, #2148b8 32%);
 }
 
-@container (width < 880px) {
+@container (width < 900px) {
   .planets {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@container (width < 480px) {
+@container (width < 500px) {
   .slide {
     grid-template-columns: 1fr;
     align-content: center;
@@ -363,7 +384,7 @@
   }
 
   .planets button {
-    font-size: clamp(13px, 4.4cqw, 1em);
+    font-size: clamp(13px, 4.1cqw, 1em);
   }
 }
 
@@ -379,14 +400,15 @@
 
 @media (hover: hover) {
   .scene button:hover:enabled {
-    border-color: var(--wb-lime);
+    border-color: var(--wb-blue);
+    color: var(--wb-blue);
+    background: var(--wb-bg);
   }
 
-  .answers button:hover,
   .scene .next:hover,
   .scene button[aria-pressed='true']:hover {
-    color: var(--wb-bg);
-    background: var(--wb-ink);
+    color: var(--wb-panel);
+    background: color-mix(in srgb, var(--wb-blue) 80%, var(--wb-ink));
   }
 
   .pizza .slice[aria-pressed]:hover {

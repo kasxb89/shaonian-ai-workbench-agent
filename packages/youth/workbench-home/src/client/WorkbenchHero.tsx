@@ -1,5 +1,6 @@
 /** Standalone home and the original conversation scroll body share a single composer. */
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { IconChevronDownOutlineMedium, IconSparkleRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { Direction, Example } from './directions.ts'
@@ -42,11 +43,17 @@ export function WorkbenchHero({
   const hasWorkspace = useWorkspaces(state => state.phase === 'ready' && state.items.length > 0)
   const ready = useSessions(state => state.phase === 'ready')
   const canCreate = useRemoteAccess('session/create')
+  const surface = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (hero && surface.current) surface.current.scrollTop = 0
+  }, [hero, greeting, directions, example])
   useEffect(() => {
     if (hero && canCreate && hasWorkspace && ready) ensureSession()
   }, [hero, canCreate, hasWorkspace, ready, ensureSession])
   return (
-    <div data-workbench={hero ? 'home' : 'session'}>
+    <div ref={surface} data-workbench={hero ? 'home' : 'session'}
+      data-welcome={hero && greeting && !directions || undefined}
+      data-browsing={hero && directions || undefined}>
       {hero && (
         <WorkbenchHome
           startRunning={startRunning}
@@ -76,4 +83,21 @@ export function WorkbenchHero({
  */
 export function WorkbenchPlaceholder({ t }: PropsLocale<'workbench'>) {
   return <span>{t('placeholder')}</span>
+}
+
+/**
+ * Reveal the native workspace, preset, permission and model controls on the welcome page.
+ * @param props - Workbench translator.
+ * @returns The compact composer disclosure.
+ */
+export function WorkbenchAssistant({ t }: PropsLocale<'workbench'>) {
+  const [open, setOpen] = useState(false)
+  return (
+    <button type="button" data-assistant-toggle="" aria-expanded={open}
+      title={t('home.options')} onClick={() => { setOpen(value => !value) }}>
+      <IconSparkleRegular size={22} />
+      {t('home.assistant')}
+      <IconChevronDownOutlineMedium size={16} />
+    </button>
+  )
 }

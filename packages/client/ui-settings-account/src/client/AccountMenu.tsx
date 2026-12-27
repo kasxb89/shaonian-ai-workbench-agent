@@ -66,6 +66,10 @@ export function AccountMenu({
   const signInWithApiKey = useCallback((): void => { showLogin(false); openOnboarding('deepseek-official') }, [openOnboarding, showLogin])
   const closeSignOut = useCallback((): void => { setSignOutImpact(undefined) }, [])
   return <div className={css.root} data-inset={signedIn && wide}>
+    <button className={css.headerSettings} aria-label={t('settings')} type="button"
+      aria-haspopup="dialog" aria-expanded={settingsOpen} onClick={() => { openSettings() }}>
+      <IconSettingsOutlineRegular size={22} />
+    </button>
     {signInNotice > 0 && <Toast key={signInNotice} text={t('modelSignInRequired')} onDone={dismissSignInNotice} />}
     {expiryNotice && <Toast text={t('sessionExpired')} onDone={dismissExpiryNotice} />}
     <Menu open={open} side="top" portal autoFocus className={css.anchor} listClassName={signedIn ? undefined : css.signedOutMenu}

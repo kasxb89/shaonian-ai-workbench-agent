@@ -14,6 +14,7 @@ const durationMs = 12
 
 function Wave({ t }: Locale) {
   const [wave, setWave] = useState(initialWave)
+  const shade = useId()
   const { amplitude, period } = wave
   const points = Array.from({ length: 361 }, (_, x) => {
     const time = x * durationMs / 360
@@ -32,8 +33,16 @@ function Wave({ t }: Locale) {
       </div>
       <div className={css.plot}>
         <svg role="img" aria-label={t('wave.graph')} viewBox="0 0 360 200" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id={shade} x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop stopColor="var(--wb-blue)" stopOpacity=".2" />
+              <stop offset=".5" stopColor="var(--wb-blue)" stopOpacity=".04" />
+              <stop offset="1" stopColor="var(--wb-blue)" stopOpacity=".2" />
+            </linearGradient>
+          </defs>
+          <polygon points={`0,100 ${points} 360,100`} fill={`url(#${shade})`} />
           <path d="M0 100H360" stroke="currentColor" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
-          <polyline points={points} fill="none" stroke="var(--wb-lime)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+          <polyline points={points} fill="none" stroke="var(--wb-blue)" strokeWidth="3" vectorEffect="non-scaling-stroke" />
         </svg>
         <span>{t('wave.milliseconds', { value: 0 })}</span>
         <span>{t('wave.milliseconds', { value: durationMs })}</span>

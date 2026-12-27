@@ -27,6 +27,8 @@ const CALM_PROMPTS = [
   { id: 'assistant', label: 'home.prompt.assistant' },
 ] as const
 
+const RECOMMENDATIONS = ['story', 'moon', 'math', 'maze'] as const
+
 type Problem = 'workspace' | 'failed' | 'blocked'
 type Locale = PropsLocale<'workbench'>
 
@@ -200,7 +202,8 @@ export function WorkbenchHome({
   if (!project) return null
 
   return (
-    <section className={css.home} aria-label={t('nav.home')} data-gallery={directions}>
+    <section className={css.home} aria-label={t('nav.home')} data-gallery={directions}
+      data-guided={stepsActive || undefined} data-greeting={greeting && !directions || undefined}>
       <ActivityGallery
         visible={directions}
         pending={pending}
@@ -213,17 +216,18 @@ export function WorkbenchHome({
       />
       {!directions && (greeting ? (
         <section className={css.calm} aria-label={t('home.region')}>
-          <div className={css.calmInner}>
-            <span className={css.calmEyebrow}><WorkbenchSidebarMark size={26} />{t('home.eyebrow')}</span>
+          <div className={css.banner}>
             <h1>{t('home.headline')}</h1>
-            <p className={css.calmSub}>{t('home.subhead')}</p>
-            <div className={css.calmChips} role="group" aria-label={t('home.prompts')}>
+          </div>
+          <div className={css.recommendations}>
+            <div className={css.starters} role="group" aria-label={t('home.prompts')}>
               {CALM_PROMPTS.map((entry) => {
                 const item = WORKBENCH_DIRECTIONS.find(direction => direction.id === entry.id)
                 if (item === undefined) return null
                 return (
                   <button
                     key={entry.id}
+                    data-starter={entry.id}
                     type="button"
                     disabled={pending}
                     onClick={() => { void pick(item, t(`${entry.id}.opener`)) }}
@@ -233,9 +237,22 @@ export function WorkbenchHome({
                 )
               })}
             </div>
-            <button type="button" className={css.calmBrowse} onClick={openDirections}>
-              {t('home.browse')}<span aria-hidden="true"> →</span>
-            </button>
+            <div className={css.intro}>
+              <h2>{t('home.inspiration')}</h2>
+              <button type="button" className={css.browse} onClick={openDirections}>
+                {t('home.browse', { count: WORKBENCH_DIRECTIONS.length })}
+              </button>
+            </div>
+            <div className={css.shelf}>
+              {RECOMMENDATIONS.map(id => (
+                <button type="button" key={id} className={css.recommendation}
+                  aria-label={t('gallery.demo', { title: t(`nav.${id}`) })} onClick={() => { showExample(id, true) }}>
+                  <span className={css.picture} data-scene={id} aria-hidden="true" />
+                  <strong>{t(`nav.${id}`)}</strong>
+                  <span>{t(`home.${id}`)}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </section>
       ) : (

@@ -6327,6 +6327,55 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'workbenchWorks',
+    summary: 'Host `workbenchWorks` Remote service.',
+    description: 'Host `workbenchWorks` Remote service.',
+    methods: [
+      {
+        signature: '@Remote({ resources: { session: (request: WorksListRequest) => request.sessionId } }) async publications(request: WorksListRequest, signal: AbortSignal): Promise<WorkPublication[]>',
+        description: 'List the published snapshots for the active workspace, newest first.',
+        parameters: [{ name: 'request', description: 'Session whose workspace owns the publication list.' }, { name: 'signal', description: 'Caller cancellation.' }],
+        returns: 'Server snapshots including works no longer on this machine.',
+      },
+      {
+        signature: '@Remote({ resources: { session: (request: WorkPublishRequest) => request.sessionId } }) async publish(request: WorkPublishRequest, signal: AbortSignal): Promise<WorkPublication>',
+        description: 'Upload one static work and verify its public URL before returning the share link.',
+        parameters: [{ name: 'request', description: 'Session and selected work folder. Content comes from the Host filesystem.' }, { name: 'signal', description: 'Caller cancellation.' }],
+        returns: 'The publication after the public entry page responds.',
+      },
+      {
+        signature: '@Remote({ resources: { session: (request: WorkUnpublishRequest) => request.sessionId } }) async unpublish(request: WorkUnpublishRequest, signal: AbortSignal): Promise<void>',
+        description: 'Withdraw a public snapshot without deleting the local project.',
+        parameters: [{ name: 'request', description: 'Session and server publication to withdraw.' }, { name: 'signal', description: 'Caller cancellation.' }],
+        returns: 'Completion after the server removes the snapshot. The local work stays intact.',
+      },
+      {
+        signature: '@Remote({ resources: { session: (request: WorksListRequest) => request.sessionId } }) async list(request: WorksListRequest, signal: AbortSignal): Promise<WorksList>',
+        description: 'List the work folders under the Session workspace\'s `作品/` directory.',
+        parameters: [{ name: 'request', description: 'Session identity whose workspace holds the works.' }, { name: 'signal', description: 'caller cancellation.' }],
+        returns: 'the workspace root, works directory and entries ordered by latest modification.',
+      },
+      {
+        signature: '@Remote({ resources: { session: (request: WorkRenameRequest) => request.sessionId } }) async rename(request: WorkRenameRequest, signal: AbortSignal): Promise<WorkbenchWorkEntry>',
+        description: 'Rename a work folder and update its entry page title.',
+        parameters: [{ name: 'request', description: 'Session identity, current folder name and proposed name.' }, { name: 'signal', description: 'caller cancellation.' }],
+        returns: 'the renamed work entry.',
+      },
+      {
+        signature: '@Remote({ resources: { session: (request: WorkRemoveRequest) => request.sessionId } }) async delete(request: WorkRemoveRequest, signal: AbortSignal): Promise<void>',
+        description: 'Delete a work folder and its contents.',
+        parameters: [{ name: 'request', description: 'Session identity and folder name to delete.' }, { name: 'signal', description: 'caller cancellation.' }],
+        returns: 'completes after the folder is gone.',
+      },
+      {
+        signature: '@Remote({ resources: { session: (request: WorkExampleRequest) => request.sessionId } }) async importExample(request: WorkExampleRequest, signal: AbortSignal): Promise<WorkExampleResult>',
+        description: 'Write a shipped starter example page into `示例/<example>/index.html` when absent.',
+        parameters: [{ name: 'request', description: 'Session identity and example id.' }, { name: 'signal', description: 'caller cancellation.' }],
+        returns: 'the workspace-relative path of the starter page.',
+      },
+    ],
+  },
+  {
     key: 'workingDirectory',
     summary: 'One owner for each Session\'s directory and its model-visible changes.',
     description: 'One owner for each Session\'s directory and its model-visible changes.\n\nA Session works in one directory. Relative paths resolve from it, and it is the workspace root that the write boundary, file views, and discovery follow. Only Host operations move it, through set or the recovery of ensure. The `working-directory/change` events of a log written while the model could move the directory do not move it. The service also records the execution host a Session\'s tool calls run on, which set and setHost select.',
@@ -14520,8 +14569,44 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface WeeklyScheduleRecord {\n    readonly id: ScheduleId;\n    readonly kind: \'weekly\';\n    readonly title: string;\n    readonly prompt: string;\n    readonly time: string;\n    readonly timeZone: string;\n    readonly weekdays: number[];\n    readonly scheduledAt: string;\n}',
   },
   {
+    name: 'WorkbenchWorkEntry',
+    declaration: 'export interface WorkbenchWorkEntry {\n    readonly folder: string;\n    readonly title: string;\n    readonly entryPath: string;\n    readonly coverPath?: string;\n    readonly updatedAt: number;\n    readonly fileCount: number;\n}',
+  },
+  {
+    name: 'WorkExampleRequest',
+    declaration: 'export interface WorkExampleRequest {\n    readonly sessionId: SessionId;\n    readonly example: string;\n}',
+  },
+  {
+    name: 'WorkExampleResult',
+    declaration: 'export interface WorkExampleResult {\n    readonly path: string;\n}',
+  },
+  {
     name: 'WorkingDirectoryHost',
     declaration: 'export interface WorkingDirectoryHost {\n    readonly id: string;\n    readonly cwd: string;\n}',
+  },
+  {
+    name: 'WorkPublication',
+    declaration: 'export interface WorkPublication {\n    readonly id: string;\n    readonly folder: string;\n    readonly title: string;\n    readonly url: string;\n    readonly publishedAt: number;\n    readonly fileCount: number;\n}',
+  },
+  {
+    name: 'WorkPublishRequest',
+    declaration: 'export interface WorkPublishRequest {\n    readonly sessionId: SessionId;\n    readonly folder: string;\n}',
+  },
+  {
+    name: 'WorkRemoveRequest',
+    declaration: 'export interface WorkRemoveRequest {\n    readonly sessionId: SessionId;\n    readonly folder: string;\n}',
+  },
+  {
+    name: 'WorkRenameRequest',
+    declaration: 'export interface WorkRenameRequest {\n    readonly sessionId: SessionId;\n    readonly folder: string;\n    readonly name: string;\n}',
+  },
+  {
+    name: 'WorksList',
+    declaration: 'export interface WorksList {\n    readonly root: string;\n    readonly worksRoot: string;\n    readonly works: readonly WorkbenchWorkEntry[];\n}',
+  },
+  {
+    name: 'WorksListRequest',
+    declaration: 'export interface WorksListRequest {\n    readonly sessionId: SessionId;\n}',
   },
   {
     name: 'Workspace',
@@ -14722,6 +14807,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'WorktreeUiWorktree',
     declaration: 'export interface WorktreeUiWorktree extends SessionWorktreeState {\n    readonly blocker: WorktreeUiBlocker | null;\n}',
+  },
+  {
+    name: 'WorkUnpublishRequest',
+    declaration: 'export interface WorkUnpublishRequest {\n    readonly sessionId: SessionId;\n    readonly id: string;\n}',
   },
 ]
 

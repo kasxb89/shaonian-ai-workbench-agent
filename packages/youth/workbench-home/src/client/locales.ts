@@ -5,10 +5,12 @@ import { techExamplesEn, techExamplesZh } from './tech-examples-locale.ts'
 import { directionEn, directionZh } from './direction-locale.ts'
 import { experimentEn, experimentZh } from './experiment-locale.ts'
 import { navEn, navZh } from './nav-locale.ts'
+import { publishDialogEn, publishDialogZh } from './publish-dialog-locale.ts'
 
 /** Simplified Chinese workbench dictionary. */
 export const zh = {
   ...navZh,
+  ...publishDialogZh,
   ...directionZh,
   ...artExamplesZh,
   ...schoolExamplesZh,
@@ -80,7 +82,9 @@ export const zh = {
   'works.title': '我的作品',
   'works.count': '{count} 件作品',
   'works.refresh': '刷新作品列表',
-  'works.noSession': '先在下方选择工作区，作品会显示在这里。',
+  'works.noSession': '选择工作区后，就能看到这里的作品。',
+  'works.chooseWorkspace': '选择工作区',
+  'works.noFavorites': '还没有收藏的作品。点作品封面上的星星就能收藏。',
   'works.loading': '正在整理作品…',
   'works.loadFailed': '暂时无法读取作品列表，请稍后重试。',
   'works.retry': '重试',
@@ -121,20 +125,26 @@ export const zh = {
   'steps.draftLine': '（第 {step} 步 · {title}）{prompt}',
   'steps.complete': '🎉 全部步骤都完成啦！点右上角的 × 可以关掉步骤卡。',
   'home.region': '会话首页',
-  'home.eyebrow': '新的开始',
-  'home.headline': '今天想和我一起做什么呢？',
-  'home.subhead': '把想法直接告诉下面的输入框，或者点一个方向，我陪你一步一步做出来。',
+  'home.headline': '今天，想做点什么？',
+  'home.inspiration': '灵感推荐',
+  'home.assistant': '创作助手',
+  'home.options': '工作区、创作方向、权限与模型',
+  'home.story': '互动绘本',
+  'home.moon': '网页设计',
+  'home.math': '数学探索',
+  'home.maze': '游戏闯关',
   'home.prompts': '试试这些想法',
-  'home.prompt.web': '做一个属于自己的网页',
-  'home.prompt.story': '讲一个带插画的故事',
-  'home.prompt.game': '设计一个好玩的小游戏',
-  'home.prompt.assistant': '做一个会聊天的 AI 小助手',
-  'home.browse': '浏览全部方向',
+  'home.prompt.web': '做网页',
+  'home.prompt.story': '做绘本',
+  'home.prompt.game': '做游戏',
+  'home.prompt.assistant': 'AI 小助手',
+  'home.browse': '全部 {count} 个方向',
 }
 
 /** English dictionary, also used when a translation is unavailable. */
 export const en: Record<keyof typeof zh, string> = {
   ...navEn,
+  ...publishDialogEn,
   ...directionEn,
   ...artExamplesEn,
   ...schoolExamplesEn,
@@ -206,7 +216,9 @@ export const en: Record<keyof typeof zh, string> = {
   'works.title': 'My works',
   'works.count': '{count} works',
   'works.refresh': 'Refresh works',
-  'works.noSession': 'Choose a workspace below and your works will appear here.',
+  'works.noSession': 'Choose a workspace to see your works.',
+  'works.chooseWorkspace': 'Choose workspace',
+  'works.noFavorites': 'Use the star on a cover to save a work here.',
   'works.loading': 'Loading your works…',
   'works.loadFailed': 'Could not load your works. Please try again.',
   'works.retry': 'Retry',
@@ -247,15 +259,20 @@ export const en: Record<keyof typeof zh, string> = {
   'steps.draftLine': '(Step {step} · {title}) {prompt}',
   'steps.complete': '🎉 All steps done! Close this card with × when you are finished.',
   'home.region': 'Conversation home',
-  'home.eyebrow': 'A fresh start',
-  'home.headline': 'What shall we make together today?',
-  'home.subhead': 'Tell the box below what you have in mind, or pick a direction and we will build it step by step.',
+  'home.headline': 'What will you make today?',
+  'home.inspiration': 'Get inspired',
+  'home.assistant': 'Creative assistant',
+  'home.options': 'Workspace, activity, permissions and model',
+  'home.story': 'Interactive story',
+  'home.moon': 'Web design',
+  'home.math': 'Math exploration',
+  'home.maze': 'Puzzle game',
   'home.prompts': 'Try these ideas',
-  'home.prompt.web': 'Build your own web page',
-  'home.prompt.story': 'Tell a story with pictures',
-  'home.prompt.game': 'Design a fun little game',
-  'home.prompt.assistant': 'Make a chatty AI helper',
-  'home.browse': 'Browse all directions',
+  'home.prompt.web': 'Website',
+  'home.prompt.story': 'Storybook',
+  'home.prompt.game': 'Game',
+  'home.prompt.assistant': 'AI helper',
+  'home.browse': 'All {count} activities',
 }
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {

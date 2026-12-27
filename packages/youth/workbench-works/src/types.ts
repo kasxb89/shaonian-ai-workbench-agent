@@ -16,7 +16,34 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     'workbench-works/unknown-example': { readonly example: string }
     /** The Host filesystem refused a works gallery operation. */
     'workbench-works/io-failed': { readonly operation: string }
+    /** A snapshot, deployment or withdrawal could not be completed. */
+    'workbench-works/publish-failed': { readonly reason: PublicationFailure }
   }
+}
+
+/** Failure shown at the publication action, without disclosing server credentials. */
+export type PublicationFailure = 'unconfigured' | 'unsafe' | 'too-large' | 'missing' | 'unauthorized' | 'unreachable' | 'failed' | 'unverified'
+
+/** Public snapshot metadata. The link stays valid until withdrawal. */
+export interface WorkPublication {
+  readonly id: string
+  readonly folder: string
+  readonly title: string
+  readonly url: string
+  readonly publishedAt: number
+  readonly fileCount: number
+}
+
+/** Withdraw one published work in the session's workspace. */
+export interface WorkUnpublishRequest {
+  readonly sessionId: SessionId
+  readonly id: string
+}
+
+/** Select a single gallery entry to publish. */
+export interface WorkPublishRequest {
+  readonly sessionId: SessionId
+  readonly folder: string
 }
 
 /** One work folder under the Session workspace's `作品/` directory. */

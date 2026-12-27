@@ -27,6 +27,8 @@ type LayoutState = {
 }
 
 type LayoutInfo = {
+  /** Number of live requests to present the sidebar as a full-width header. */
+  topNavigationMounts: number
   sidebar: number
   /** Last positive frame measurement; window width bootstraps the first render. */
   viewportWidth: number
@@ -67,6 +69,7 @@ type LayoutActions = {
   selectPanel: (draft: LayoutState, panelId: MainPanelId | null) => void
   retainMainPanels: (draft: LayoutState, panelIds: readonly string[]) => void
   setSidebar: (draft: LayoutState, px: number) => void
+  adjustTopNavigation: (draft: LayoutState, delta: 1 | -1) => void
   toggleSidebar: (draft: LayoutState) => void
   setViewportWidth: (draft: LayoutState, width: number) => void
   setRightbar: (draft: LayoutState, px: number) => void
@@ -115,6 +118,7 @@ export function createLayoutStore(saved?: unknown): EngineStoreHandle<LayoutStat
     init: (): LayoutState => ({
       panelInfo: { activePanelId: null },
       layoutInfo: {
+        topNavigationMounts: 0,
         sidebar: widths.sidebar,
         viewportWidth: window.innerWidth,
         narrowExpanded: false,
@@ -136,12 +140,17 @@ export function createLayoutStore(saved?: unknown): EngineStoreHandle<LayoutStat
         }
       },
       setSidebar: (d, px: number) => {
+        if (d.layoutInfo.topNavigationMounts > 0) return
         d.layoutInfo.rightbarInstant = false
         d.layoutInfo.sidebar = clampWidth(px, SIDEBAR_MIN, SIDEBAR_MAX)
+      },
+      adjustTopNavigation: (d, delta: 1 | -1) => {
+        d.layoutInfo.topNavigationMounts += delta
       },
       // Narrow toggles flip only the override: the width preference survives
       // untouched, so re-widening restores the pre-squeeze layout.
       toggleSidebar: (d) => {
+        if (d.layoutInfo.topNavigationMounts > 0) return
         d.layoutInfo.rightbarInstant = false
         if (d.layoutInfo.viewportWidth < SIDEBAR_AUTO_COLLAPSE) d.layoutInfo.narrowExpanded = !d.layoutInfo.narrowExpanded
         else d.layoutInfo.sidebar = d.layoutInfo.sidebar === 0 ? SIDEBAR_DEFAULT : 0

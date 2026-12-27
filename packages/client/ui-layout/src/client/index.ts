@@ -129,6 +129,8 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 
 /** Sidebar owner share: live column state from the frame's concession solve. */
 export interface SidebarOwnerProps {
+  /** The slot spans the frame above the columns, with no drawer or resize handle. */
+  horizontal?: boolean
   /** True when closed; a drawer is hidden, while other browser columns retain a rail. */
   collapsed: boolean
   /** Rendered sidebar width in px; a hidden drawer retains its expanded width. */
@@ -225,7 +227,7 @@ export function apply(ctx: ClientContext): void {
         'web:windows': { code: 'KeyB', modifiers: ['primary', 'alt'] },
       },
       regions: ['page', 'editable'], modals: ['sidebar'],
-      resolve: ({ modal }) => modal !== null && modal !== 'sidebar'
+      resolve: ({ modal }) => instance.getSnapshot().layoutInfo.topNavigationMounts > 0 || (modal !== null && modal !== 'sidebar')
         ? { status: 'pass' }
         : { status: 'handled', run: () => { layout.toggleSidebar() } },
     })

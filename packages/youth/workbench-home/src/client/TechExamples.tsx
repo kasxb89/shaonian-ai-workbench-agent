@@ -20,7 +20,7 @@ const emptyCart = { milk: 0, bread: 0, rice: 0 }
 function Snack({ id }: { id: typeof snacks[number]['id'] }) {
   return (
     <svg viewBox="0 0 56 56" aria-hidden="true" className={css.snack}>
-      <ellipse cx="28" cy="48" rx="22" ry="4" fill="var(--wb-bg)" opacity=".5" />
+      <ellipse cx="28" cy="48" rx="22" ry="4" fill="var(--wb-muted)" opacity=".14" />
       {id === 'milk' && (
         <g transform="rotate(-9 28 28)">
           <path fill="#f2fbff" d="M12 18 19 9V5h22v5l4 8v29H12z" />
@@ -297,7 +297,7 @@ function Rover({ t }: Locale) {
               )}
               {tile === 'F' && (
                 <svg viewBox="0 0 50 42" aria-hidden="true">
-                  <path stroke="#ffebc4" strokeWidth="3" d="M14 3v35" />
+                  <path stroke="#804633" strokeWidth="3" d="M14 3v35" />
                   <path fill="#ff5656" d="M16 3 45 13 16 23Z" />
                 </svg>
               )}
@@ -305,7 +305,7 @@ function Rover({ t }: Locale) {
           ))}
           <div className={css.rover} data-moving={step !== null} style={{ transform: `translate(${col * 100}%, ${row * 100}%)` }}>
             <svg viewBox="0 0 56 48" aria-hidden="true">
-              <path stroke="#d1c7bd" strokeWidth="4" d="M15 28V10h14" />
+              <path stroke="#465b73" strokeWidth="4" d="M15 28V10h14" />
               <rect x="18" y="3" width="22" height="13" fill="#ffdc88" rx="5" />
               <rect x="22" y="6" width="14" height="7" fill="#242946" rx="3" />
               <path fill="#9defe1" d="M25 8h3v3h-3zm6 0h3v3h-3z" />
@@ -359,7 +359,7 @@ const activities = { miniprogram: Shop, assistant: Cat, data: Sports, puzzle: Tr
 export function TechExamples({ example, t }: { example: keyof typeof activities } & Locale) {
   const Activity = activities[example]
   return (
-    <div className={css.overlay}>
+    <div className={css.overlay} data-activity={example}>
       <div className={css.frame}>
         <Activity t={t} />
       </div>

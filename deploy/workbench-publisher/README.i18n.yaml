@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write deploy/workbench-publisher/README.md
+/deploy-the-youth-ai-workbench-publisher:
+  en: 10c3eed90f4def2b
+  zh: df14a283c3626521
+/deploy-the-youth-ai-workbench-publisher/summary:
+  en: 64f87bc0ff650928
+  zh: 4e78f7089de9f7db
+/deploy-the-youth-ai-workbench-publisher/table-of-contents:
+  en: 154f336094e146cc
+  zh: 0578eefefe1da48e
+/deploy-the-youth-ai-workbench-publisher/prepare-a-dedicated-service:
+  en: 3f1100e4a0093c48
+  zh: 02d08a76e3ac1934
+/deploy-the-youth-ai-workbench-publisher/route-the-public-domain:
+  en: c3d2f1599df7bed6
+  zh: 6b631376f0aaa8fc
+/deploy-the-youth-ai-workbench-publisher/connect-the-workbench-host:
+  en: 83750b11bd511bff
+  zh: aeb24eb4c52ef56a
+/deploy-the-youth-ai-workbench-publisher/verify-and-roll-back:
+  en: 99443bb5fde73c37
+  zh: 52597ed255a544e2
+/deploy-the-youth-ai-workbench-publisher/dev-note:
+  en: 55e845a80e816994
+  zh: 5385460421653419

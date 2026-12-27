@@ -6583,6 +6583,31 @@ export interface Config {
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-wecom -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-workbench-works -->
+<a id="deepseek-aidsh-workbench-works"></a>
+
+## `@deepseek-ai/dsh-workbench-works`
+
+- `inject`: `workspaceFiles`
+- `source`: [`packages/youth/workbench-works/src/index.ts`](../packages/youth/workbench-works/src/index.ts)
+
+```ts config-catalog
+/** The Host reads the publishing credential once. Only the file path belongs in the profile. */
+export interface Config {
+  /** Dedicated HTTPS origin serving public pages and the publishing API. Leave both connection settings empty to disable publishing. */
+  publishOrigin?: string
+  /** Absolute path to a private file containing the Host's publishing token. */
+  publishTokenFile?: string
+  /** Total time in milliseconds for a request and any anonymous page check. */
+  publishTimeoutMs?: number
+  /** Maximum number of static files in a single publication. */
+  publishMaxFiles?: number
+  /** Maximum combined size of the original files in bytes before base64 encoding. */
+  publishMaxBytes?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-workbench-works -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-working-directory -->
 <a id="deepseek-aidsh-working-directory"></a>
 
@@ -6813,6 +6838,7 @@ export interface Config {
 | `@deepseek-ai/dsh-tools` | `systemPrompt` | [`packages/core/tools/src/index.ts`](../packages/core/tools/src/index.ts) |
 | `@deepseek-ai/dsh-user-questions` | — | [`packages/interaction/user-questions/src/index.ts`](../packages/interaction/user-questions/src/index.ts) |
 | `@deepseek-ai/dsh-webhook` | `agents` · `agentDefaultModel` · `agentPresets` · `permissionPresets` · `sessionTitle` · `workspaceRegistry` | [`packages/experimental/webhook/src/index.ts`](../packages/experimental/webhook/src/index.ts) |
+| `@deepseek-ai/dsh-workbench-home` | — | [`packages/youth/workbench-home/src/index.ts`](../packages/youth/workbench-home/src/index.ts) |
 <!-- END GENERATED config-catalog:no-config -->
 
 ## Seam 包（不可直接加载）

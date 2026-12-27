@@ -1,5 +1,5 @@
 ---
-description: "The youth package group: the Youth AI Workbench browser presentation layered over the stock Harness home."
+description: "The youth package group provides the Youth AI studio interface and manages workspace projects."
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The youth group adds interactive examples, an activity picker, a works gallery with editable starter examples and project navigation to the Harness browser interface. The agent loop, tools and session model stay in their owning groups.
+Youth AI studio adds a home screen, interactive examples, guided drafts and a project library to the Harness browser interface. With a publishing server, students can share projects by QR code and manage their public links. The agent loop, tools and session model stay in their owning groups.
 
 ## Table of Contents
 
@@ -19,10 +19,12 @@ The youth group adds interactive examples, an activity picker, a works gallery w
 <a id="packages"></a>
 ## Packages
 
+The [workspace subsystem](../../docs/subsystems/workspace.md) documents how the Host associates a session with its project directory and published snapshots.
+
 | Package | Role |
 |---|---|
-| [`workbench-home`](workbench-home/README.md) | Workbench home, works gallery, creation steps, sidebar navigation and editable draft starters |
-| [`workbench-works`](workbench-works/README.md) | Host works gallery Remote service: list, rename, delete works and import starter examples |
+| [`workbench-home`](workbench-home/README.md) | Top navigation, workbench home, activity previews, creation steps, editable drafts, the project library and My publications |
+| [`workbench-works`](workbench-works/README.md) | Host service for managing local projects, importing starter examples, publishing snapshots and withdrawing them |
 
 <a id="dev-note"></a>
 ## Dev Note

@@ -154,6 +154,26 @@ it.each([en, zh].flatMap(copy => ([false, true, 'unknown'] as const).map(running
   expect(screen.queryByRole('menu')).toBeNull()
 })
 
+it.each([en, zh])('opens Settings directly from the navigation header and reflects the panel state', async (copy) => {
+  const operations = operationsOf({ status: 'signed-out', attempt: null })
+  const { AccountMenu } = await import('../src/client/AccountMenu.tsx')
+  const openSettings = vi.fn()
+  const header = (settingsOpen: boolean) => <div data-navigation-top="">
+    <AccountMenu {...({} as GlobalStandardProps)} {...operations} wide settingsOpen={settingsOpen}
+      useAccount={selector => selector(operations.hooks.account.getSnapshot())}
+      useTheme={selector => selector(themeOf('light'))} openOnboarding={vi.fn()} openSettings={openSettings}
+      t={key => key in copy ? copy[key as AccountKey] : key} />
+  </div>
+  const view = render(header(false))
+  const settings = screen.getByRole('button', { name: copy.settings, expanded: false })
+  expect(settings.getAttribute('aria-haspopup')).toBe('dialog')
+  fireEvent.click(settings)
+  expect(openSettings).toHaveBeenCalledOnce()
+  expect(screen.queryByRole('menu')).toBeNull()
+  view.rerender(header(true))
+  expect(screen.getByRole('button', { name: copy.settings, expanded: true })).toBe(settings)
+})
+
 it.each([en, zh])('updates the Settings menu keycaps and accessible combination from its owner', async (copy) => {
   const operations = mount({ status: 'signed-out', attempt: null }, copy)
   cleanup()

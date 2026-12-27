@@ -34,6 +34,11 @@ export interface ILayout {
    * @returns a signal aborted by the next navigation or layout disposal; check it before committing UI state.
    */
   beginNavigation(): AbortSignal
+  /**
+   * Present the occupied sidebar above the main and right columns at every width.
+   * @returns An idempotent disposer. The last disposal restores the stored sidebar width.
+   */
+  mountTopNavigation(): () => void
   /** Toggle the sidebar panel (closed ⟷ contract default width). */
   toggleSidebar(): void
   /**
@@ -92,6 +97,17 @@ export class LayoutController implements ILayout {
   /** Invalidate pending navigations when the layout owner is unloaded. */
   dispose(): void {
     this.navigation.abort()
+  }
+
+  /** @returns A disposer for this caller's horizontal navigation request. */
+  mountTopNavigation(): () => void {
+    this.panels.adjustTopNavigation(1)
+    let mounted = true
+    return () => {
+      if (!mounted) return
+      mounted = false
+      this.panels.adjustTopNavigation(-1)
+    }
   }
 
   /** Toggle the sidebar panel (closed ⟷ contract default width). */

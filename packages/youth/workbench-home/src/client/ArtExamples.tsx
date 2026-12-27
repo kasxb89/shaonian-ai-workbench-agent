@@ -107,11 +107,12 @@ function Flight({ t }: Locale) {
         <div className={css.clouds} />
         <div className={css.glide} style={{ bottom: `${14 + height * 0.55}%` }}>
           <svg className={css.plane} viewBox="0 0 120 70" aria-hidden="true">
-            <path d="M2 11L118 22 33 43Z" fill="#fff6db" />
-            <path d="M33 43L118 22 39 66Z" fill="#df8546" />
-            <path d="M39 66L49 37 118 22Z" fill="#964633" />
-            <path d="M16 54L118 22 49 37Z" fill="#fdbd6b" />
-            <path d="M16 54L118 22 67 63Z" fill="#fff" />
+            <path d="M2 11L118 22 33 43Z" fill="#5ea6ff" />
+            <path d="M33 43L118 22 39 66Z" fill="#1342b8" />
+            <path d="M39 66L49 37 118 22Z" fill="#0a2b84" />
+            <path d="M16 54L118 22 49 37Z" fill="#e8f7ff" />
+            <path d="M16 54L118 22 67 63Z" fill="var(--wb-blue)" />
+            <path d="M90 19L118 22 98 38Z" fill="#ff563b" />
           </svg>
         </div>
       </div>
@@ -121,7 +122,11 @@ function Flight({ t }: Locale) {
         </button>
         <label>
           {t('arts.height')}
-          <input type="range" min={0} max={100} value={height} onChange={(event) => { setHeight(event.currentTarget.valueAsNumber) }} />
+          <input
+            type="range" min={0} max={100} value={height} aria-valuetext={`${height}%`}
+            onChange={(event) => { setHeight(event.currentTarget.valueAsNumber) }}
+          />
+          <span aria-hidden="true">{height}%</span>
         </label>
       </div>
     </>
@@ -174,7 +179,11 @@ function Sunset({ t }: Locale) {
         </div>
         <label>
           {t('arts.sun')}
-          <input type="range" min={0} max={100} value={sun} onChange={(event) => { setSun(event.currentTarget.valueAsNumber) }} />
+          <input
+            type="range" min={0} max={100} value={sun} aria-valuetext={`${sun}%`}
+            onChange={(event) => { setSun(event.currentTarget.valueAsNumber) }}
+          />
+          <span aria-hidden="true">{sun}%</span>
         </label>
       </div>
     </>

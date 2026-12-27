@@ -14,6 +14,7 @@ describe('createLayoutStore', () => {
     expect(store.getSnapshot()).toEqual({
       panelInfo: { activePanelId: null },
       layoutInfo: {
+        topNavigationMounts: 0,
         sidebar: 280,
         viewportWidth: 1920,
         narrowExpanded: false,

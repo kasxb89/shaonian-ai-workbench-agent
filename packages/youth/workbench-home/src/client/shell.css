@@ -1,0 +1,99 @@
+/* Portalled menus and dialogs inherit from body. The illustrated workbench
+   keeps light controls when the surrounding conversation uses dark mode. */
+html body:not([data-ds-dark-theme]),
+[data-workbench='home'],
+[data-workbench-library] {
+  color-scheme: light;
+  color: var(--wb-ink);
+  --wb-selection: color-mix(in srgb, var(--wb-blue) 10%, var(--wb-panel));
+  --wb-hover: color-mix(in srgb, var(--wb-blue) 6%, var(--wb-panel));
+  --dsw-alias-bg-base: var(--wb-panel);
+  --dsw-alias-bg-layer-1: var(--wb-panel);
+  --dsw-alias-bg-layer-2: var(--wb-panel);
+  --dsw-alias-bg-layer-3: var(--wb-bg);
+  --dsw-alias-bg-module-platform: var(--wb-bg);
+  --dsw-alias-bg-multi-select: var(--wb-bg);
+  --dsw-alias-bg-overlay: var(--wb-selection);
+  --dsw-alias-bg-skeleton: color-mix(in srgb, var(--wb-muted) 9%, transparent);
+  --dsw-alias-border-l1: color-mix(in srgb, var(--wb-ink) 6%, transparent);
+  --dsw-alias-border-l2: var(--wb-line);
+  --dsw-alias-border-l3: color-mix(in srgb, var(--wb-muted) 25%, transparent);
+  --dsw-alias-border-l4: color-mix(in srgb, var(--wb-muted) 36%, transparent);
+  --dsw-alias-border-selected: var(--wb-blue);
+  --dsw-alias-brand-primary: var(--wb-ink);
+  --dsw-alias-brand-primary-new-colorprimary-new-color: var(--wb-blue);
+  --dsw-alias-brand-text: var(--wb-ink);
+  --dsw-alias-button-elevated-fill: var(--wb-panel);
+  --dsw-alias-button-floating-fill: var(--wb-panel);
+  --dsw-alias-button-floating-hover: var(--wb-hover);
+  --dsw-alias-button-ghost-active-fill: var(--wb-selection);
+  --dsw-alias-button-ghost-active-hover: color-mix(in srgb, var(--wb-blue) 15%, var(--wb-panel));
+  --dsw-alias-button-primary-fill: var(--wb-blue);
+  --dsw-alias-button-primary-hover: color-mix(in srgb, var(--wb-blue) 84%, var(--wb-ink));
+  --dsw-alias-button-primary-dimmed: var(--wb-hover);
+  --dsw-alias-button-info-fill: var(--dsw-alias-button-primary-fill);
+  --dsw-alias-button-info-hover: var(--dsw-alias-button-primary-hover);
+  --dsw-alias-card-fill: var(--wb-bg);
+  --dsw-alias-card-fill-hover: var(--wb-hover);
+  --dsw-alias-interactive-bg-hover: color-mix(in srgb, var(--wb-blue) 6%, transparent);
+  --dsw-alias-interactive-bg-hover-solid: var(--wb-hover);
+  --dsw-alias-interactive-bg-hover-accent: color-mix(in srgb, var(--wb-blue) 15%, transparent);
+  --dsw-alias-interactive-bg-active: color-mix(in srgb, var(--wb-blue) 11%, transparent);
+  --dsw-alias-label-primary: var(--wb-ink);
+  --dsw-alias-label-primary-dimmed: var(--wb-ink);
+  --dsw-alias-label-primary-foreground: var(--wb-panel);
+  --dsw-alias-label-primary-inverted: var(--wb-panel);
+  --dsw-alias-label-secondary: color-mix(in srgb, var(--wb-muted) 75%, var(--wb-ink));
+  --dsw-alias-label-tertiary: var(--wb-muted);
+  --dsw-alias-label-caption: var(--wb-muted);
+  --dsw-alias-menu-icon: var(--dsw-alias-label-secondary);
+  --dsw-alias-link: var(--wb-blue);
+  --dsw-alias-state-business-primary: var(--wb-blue);
+  --dsw-alias-state-business-tertiary: var(--wb-selection);
+  --dsw-specific-input-major: var(--wb-panel);
+  --dsw-specific-login-input: var(--wb-bg);
+  --dsw-specific-sidebar-fill: var(--wb-bg);
+  --dsw-specific-sidebar-nav-item-active: var(--wb-selection);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--wb-selection);
+  --dsw-specific-selector: var(--wb-bg);
+  --dsw-specific-tip: var(--wb-bg);
+}
+
+/* Code, files and message bubbles share the same blue tint. Leave syntax,
+   warning and diff colours to their theme-specific renderers. */
+html body:not([data-ds-dark-theme]) {
+  --dsw-specific-bubble: var(--wb-selection);
+  --dsw-specific-bubble-highlight: color-mix(in srgb, var(--wb-blue) 19%, var(--wb-panel));
+  --dsw-alias-markdown-code-block: var(--wb-bg);
+  --dsw-alias-markdown-code-block-banner: var(--wb-hover);
+  --dsw-alias-markdown-inline-code: var(--wb-hover);
+  --dsw-alias-markdown-tag: var(--wb-hover);
+  --dsw-alias-bg-document-preview: var(--wb-bg);
+  --dsw-alias-label-document-preview: var(--dsw-alias-label-secondary);
+  --dsw-alias-bg-mask-1: color-mix(in srgb, var(--wb-ink) 26%, transparent);
+  --dsw-alias-settings-card-stroke: var(--wb-line);
+  --dsw-alias-appearance-selected-fill: var(--wb-hover);
+  --dsw-alias-appearance-selected-border: var(--wb-blue);
+  --dsw-alias-tooltip-bg: var(--wb-ink);
+  --dsw-alias-toast-bg: var(--wb-ink);
+}
+
+[data-shortcut-modal='settings'] > nav button[aria-current='true'],
+[data-dockkit-tab][aria-selected='true'] [data-dockkit-tab-title],
+[data-sidebar-list-area] [role='treeitem'][aria-selected='true'] {
+  color: var(--dsw-alias-state-business-primary);
+  font-weight: 500;
+}
+
+[data-sidebar-list-area] [role='treeitem'][aria-selected='true'] {
+  background-color: var(--dsw-specific-sidebar-nav-item-active);
+}
+
+/* The desktop settings navigation has a separate title above the rail.
+   Compact windows put both sections into one horizontal header. */
+@media (min-width: 768px) {
+  [data-shortcut-modal='settings'] > nav,
+  [data-shortcut-modal='settings'] > div:has(> [data-slot='settings.header']) {
+    background: var(--dsw-specific-sidebar-fill);
+  }
+}

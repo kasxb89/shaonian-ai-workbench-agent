@@ -3,20 +3,20 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/youth/README.md
 /:
-  en: acb96122ee1746b0
-  zh: e74e26e2b36b55a1
+  en: a5071054c95335fb
+  zh: 9b63738df561b065
 /youth-youth-ai-workbench:
   en: f07f8343c09d11b0
   zh: 6e39c5d450c08881
 /youth-youth-ai-workbench/summary:
-  en: 12adfc0cc384f9b0
-  zh: e06f9764e2c8933b
+  en: cc78f0b6b1f01af1
+  zh: c274e1154f508eea
 /youth-youth-ai-workbench/table-of-contents:
   en: 4ec4a627a7c846ac
   zh: dddd8f55ce109bcc
 /youth-youth-ai-workbench/packages:
-  en: 849f16d09ba262ae
-  zh: a2e377b7420ce79f
+  en: 7bb176955ca8d0c6
+  zh: cf140d313f66a35b
 /youth-youth-ai-workbench/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

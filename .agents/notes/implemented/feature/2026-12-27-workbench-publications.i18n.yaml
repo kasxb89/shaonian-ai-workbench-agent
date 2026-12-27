@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-12-27-workbench-publications.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-12-27-workbench-publications.md
+/agent-note-sharing-a-workbench-project-by-qr-code:
+  en: 92578048bbd5a537
+  zh: c139d31f33abc8c9
+/agent-note-sharing-a-workbench-project-by-qr-code/problem:
+  en: 813bcde2948ca8f2
+  zh: a7c1e78ed082b32b
+/agent-note-sharing-a-workbench-project-by-qr-code/decision:
+  en: ce282c0259311e00
+  zh: cfac337e9146582f
+/agent-note-sharing-a-workbench-project-by-qr-code/alternatives-considered:
+  en: 260088797143cb18
+  zh: 33f34db8493438ca
+/agent-note-sharing-a-workbench-project-by-qr-code/consequences:
+  en: e9b2bfae1336a2f7
+  zh: 01afb754af2ee1c9

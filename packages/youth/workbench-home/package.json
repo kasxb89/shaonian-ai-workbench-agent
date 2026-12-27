@@ -65,6 +65,7 @@
     "@deepseek-ai/dsh-typert-protocol": "workspace:*",
     "@deepseek-ai/dsh-util-workspace-path": "workspace:*",
     "@deepseek-ai/dsh-workbench-works": "workspace:*",
+    "qrcode.react": "^4.2.0",
     "react": "^19.3.1"
   },
   "files": [

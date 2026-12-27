@@ -24686,11 +24686,18 @@ importers:
       '@deepseek-ai/dsh-workbench-works':
         specifier: workspace:*
         version: link:../workbench-works
+      qrcode.react:
+        specifier: ^4.2.0
+        version: 4.2.0(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
 
   packages/youth/workbench-works:
+    dependencies:
+      '@deepseek-ai/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
     devDependencies:
       '@deepseek-ai/cordis':
         specifier: workspace:~

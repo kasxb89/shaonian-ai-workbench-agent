@@ -144,7 +144,9 @@ View 在自己的某个元素上标记 `data-conversation-overscroll="none"` 可
 
 内置输入栏通过 `conversation.input.placeholder` 为可编辑会话的空输入框提供占位提示。插件通过 chain 的选择器匹配拥有者传入的 `sessionId`。匹配的组件可渲染本地化文字或不参与交互的行内 JSX，例如 `<kbd>/</kbd>`。提示可见时，其文字用作输入框的无障碍名称。所有选择器均返回 `null` 时，输入栏按当前状态显示首页、Plan 或默认提示。选择工作区、输入受阻、会话不可用或可将排队消息送入当前轮次时，输入栏显示相应的内置提示。
 
-样式表可通过 `[data-composer-stack]` 定位输入区。空状态下，`[data-hero-chrome]` 标记标题区，`[data-workspace-row]` 标记工作区选择器所在行。内置输入栏的 `data-composer-bar` 取值为 `hero` 或 `composer`。工具行 `[data-composer-tools]` 中的 `[data-composer-primary]` 只选中主操作按钮，不会选中与它同时显示的独立停止按钮。
+样式表可通过 `[data-composer-stack]` 定位输入区。未选中会话、缺少对话或当前会话与对话均为空白时，标题栏带有 `[data-conversation-blank]` 标记。空状态下，`[data-hero-chrome]` 标记标题区，`[data-workspace-row]` 标记工作区选择器所在行。内置输入栏的 `data-composer-bar` 取值为 `hero` 或 `composer`。会话和输入状态均可用时，`conversation.input.dock` 插槽显示在输入栏上方。
+
+工具行 `[data-composer-tools]` 中，`[data-composer-modes]` 包含权限和计划控件。`[data-composer-options]` 包含 `conversation.input.right` 和 `conversation.input.model` 提供的尾部控件。展开活动控件时会隐藏这一组。`[data-composer-primary]` 只选中主操作按钮，不会选中与它同时显示的独立停止按钮。
 
 替换 `conversation.composer.bar` 的插件可以直接使用 `ComposerBarProps`。它默认使用一组固定的子插槽，内置输入栏新增插槽时，现有插件的类型仍然兼容。替换组件也可以使用 `ComposerBarProps<keyof typeof children>`，从传给 `slots.register` 的 `children` 声明中推导自己可以渲染的键。
 
@@ -174,7 +176,7 @@ Send 和 Stop 按钮禁用时不显示提示气泡，轮次在队列为空时结
 
 ### 控件布局
 
-初始输入区与底部输入区的附件、发送控件共用 32px 直径及工具栏中心线。
+默认情况下，初始输入区与底部输入区的附件、发送控件共用 32px 直径及工具栏中心线。
 
 任务面板的标题和任务文字共用一列，通过相同的前导槽对齐，不改变图标绘制。
 

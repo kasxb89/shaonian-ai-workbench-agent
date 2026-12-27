@@ -116,6 +116,13 @@ describe('ui-layout client apply', () => {
     expect(width()).toBe(0)
     expect(registry.dispatch(gesture, { ...context, modal: 'sidebar' }, vi.fn()).status).toBe('handled')
     expect(width()).toBe(280)
+    const layout = ctx.get('layout') as LayoutController
+    const release = layout.mountTopNavigation()
+    expect(registry.dispatch(gesture, { ...context, modal: null }, vi.fn()).status).toBe('pass')
+    expect(width()).toBe(280)
+    release()
+    expect(registry.dispatch(gesture, { ...context, modal: null }, vi.fn()).status).toBe('handled')
+    expect(width()).toBe(0)
   })
 
   it('shares a pre-created instance between service actions, root rendering, and panelInfo', async () => {

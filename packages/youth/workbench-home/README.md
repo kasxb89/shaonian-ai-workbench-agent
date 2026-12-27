@@ -1,5 +1,5 @@
 ---
-description: "Youth AI studio home screen, interactive examples, project navigation, and draft prompts."
+description: "Youth AI studio home screen, interactive examples, guided drafts, project library and QR code sharing."
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Youth AI studio gives blank sessions a dark blue home screen in Chinese or English. Try an interactive example for each of eighteen activities, start an editable draft with step-by-step creation cards, or open the works gallery and existing sessions under **My projects**.
+Youth AI studio provides a Chinese and English workbench for blank sessions. The top bar connects the home screen, eighteen interactive activities, the project library and My publications. Students can try an example, draft an idea with guided steps, continue a project or share it by QR code.
 
 ## Table of Contents
 
@@ -25,32 +25,50 @@ Youth AI studio gives blank sessions a dark blue home screen in Chinese or Engli
 
 Web and Desktop load this package through the web-app bundle. On startup, if session creation is allowed and no session is open, the workbench uses the most recent available workspace. You can try examples before choosing a workspace.
 
-In the expanded sidebar, **My projects** opens the works view: **Works** lists the folders under the current workspace's `作品/` directory with a title, cover, time and file count, and **Chats** shows the workspace browser with your workspaces and sessions. **Run** opens a work's `index.html` in the right-hand preview panel and enters full screen; **Continue** starts a draft that names the work's path; the pencil renames the folder and its page title, the trash deletes it after confirmation, and the star marks a favorite in this browser.
+**My projects** opens two tabs. **Works** shows covers, titles, modification times and file counts for projects in the current workspace. Use the star on a cover to save or remove a favorite in this browser, and **Favorites** to filter the list. **Chats** opens the workspace and session browser.
 
 ### Conversation home
 
-**Workspace** and **New project** open a clean conversation home above the composer: the headline, one line of guidance, four starter prompts and a link to all directions. Selecting a starter prompt runs the same preset and draft flow as **Create** and then shows that direction's example preview with the creation steps card. Choosing an example in the sidebar or **Try example** in **All activities** replaces this home with the example preview.
+**Workbench** and **New project** open the home screen. Enter an idea in the composer or expand **Creative assistant** to see the available workspace, activity, permission and model controls. The gear opens Settings and the avatar opens the account menu.
+
+The four shortcuts below the composer start a website, storybook, game or AI helper draft. Each selects a preset, opens the example preview and shows creation steps, just like **Create** in **All activities**.
 
 ### Try an example
 
-Choose an example in the sidebar and select **Run**, or select **Try example** in **All activities**. Choose **Expand preview** to enter full screen in a supported browser and **Exit full screen** to return. **Stop** closes the example and resets its controls.
+Choose a cover under **Get inspired** to run the example immediately. **All activities** lets you search by keyword, filter by category, star activities in this browser and select **Try example**. In the preview, **Stop** resets the exercise and **Run** starts it again. Supported browsers also offer **Expand preview** and **Exit full screen**.
 
 The five categories cover coding, arts, study, games, and science and data. For example, students can program a Mars rover, turn the pages of a forest story, compare pizza fractions, follow a treasure map, or adjust a wave. The café and cat dialogues use preset responses, the school shop simulates checkout, and the rhythm example is silent. Practice text stays in the current example until it closes.
 
 ### Start a draft
 
-**New project** opens the clean conversation home. **All activities** opens a gallery: search by keyword, filter by category or use the star on a card to save an activity in this browser. Select **Create** to start with your own idea, or open a preview and choose a suggested edit or an example prompt. The workbench selects the matching agent preset for the current blank session, writes the prompt into the draft, and focuses the editor. Choosing another direction replaces draft text the workbench wrote while it is still unchanged; text the student edited receives the new prompt appended instead. Previewing a different example clears that direction's steps card and untouched workbench draft text. Review the draft and send it when ready.
+Select **Create** to start with your own idea, or choose an edit or starter in a preview. The workbench selects the matching agent preset for the blank session, inserts the prompt and focuses the editor. Switching activities replaces unedited workbench text but appends the new prompt to a draft you edited. Previewing another activity clears the previous steps and any unchanged workbench draft. Review the draft before sending it.
 
-Choosing a direction also opens a creation steps card above the composer with three or four steps for that direction. Check a step to mark it done, select a step to read its suggestion, and choose **Add to draft** to append the suggestion, check that step and move to the next step. Collapse the card to a small chip or close it with the ×; progress stays per session in this browser. Selecting the starter action in a direction preview asks `workbench-works` to write the shipped starter to `示例/<example>/index.html` in the workspace and drafts a prompt naming that path, so the agent can copy and change the starter.
+Each activity has three or four creation steps above the input bar. Select a step to read a suggestion or check it to mark it done. **Add to draft** appends the suggestion, marks the step done and advances. Collapsing the guide preserves progress for that session in browser storage. Closing it with × clears that progress.
+
+Where available, **Build from example** asks [workbench-works](../workbench-works/README.md) to place a starter in `示例/<example>/index.html` in the workspace. The draft names that file so the agent can copy it. If no path is available, the workbench uses the activity’s example prompt.
+
+### Work with saved projects
+
+Select a project cover or **Run** to open its `index.html` in the session preview. When the right panel is already mounted, the workbench requests full screen. **Continue** adds the project path to a draft. The pencil opens a dialog to rename the project folder and page title. The trash button asks for confirmation before deleting the folder and its contents.
+
+### Share a project
+
+Publishing requires a [publishing server](../../../deploy/workbench-publisher/README.md). Anyone with the link or QR code can open the published copy. Before sharing, check the entire project folder, including unused files, for names, school details, photos and keys.
+
+In **My projects**, choose **Publish** on the project card and confirm. Once the Host verifies the public page, the workbench creates a QR code from the returned link. Scan it with a phone, choose **Open project** or select **Copy link**.
+
+Open **My publications** in the top bar to find the current workspace’s published projects and share them again. Publishing the same folder again replaces the online copy and keeps the link and QR code. Local edits, renames and deletions leave the online copy intact. To disable its link, unpublish the project and confirm. Your local files stay on this device.
+
+If the result is uncertain, refresh **My publications** before retrying.
 
 ### Occupied slots
 
-The sidebar uses `sidebar.brand.mark`, `sidebar.brand.name`, `sidebar.session.action`, and `sidebar.workbench`. The home screen uses `conversation.hero.frame` and `conversation.input.placeholder`; the creation steps card uses `conversation.input.overlay` under the id `youth-steps`, while the standard composer stays in place.
+The workbench calls `ctx.layout.mountTopNavigation()` and registers `sidebar.workbench`, `sidebar.brand.mark`, `sidebar.brand.name` and `sidebar.session.action`. The home uses `conversation.hero.frame` and `conversation.input.placeholder`. The assistant toggle occupies `conversation.input.left`. The steps guide occupies `conversation.input.dock` as `youth-steps`, above the standard input bar.
 
 <a id="model-experience"></a>
 ## Model Experience
 
-None, as examples run locally and choosing an activity or a starter only changes the preset and the unsent draft, which can name the starter's `示例/<example>/index.html` path.
+None, as examples run locally and the workbench only prepares editable drafts until the student sends the prompt, including any workspace paths it contains.
 
 #### KV Cache effect
 
@@ -61,8 +79,8 @@ None. This package does not build or send provider requests.
 <a id="known-limitations-and-deferred-work"></a>
 
 - Adding a prompt requires a workspace and an editable blank session. If the selected preset is unavailable, the workbench shows an error and leaves the draft unchanged.
-- The works gallery lists only folders directly under the current session's workspace `作品/` directory that contain an `index.html`; favorites live in this browser. Rename and delete act on real files, and delete cannot be undone.
-- The starter prompt only names the example file; whether a copy lands in a new `作品/` folder depends on the selected preset and the agent turn. Creation step progress is kept per session in this browser's local storage.
+- The library lists only direct subfolders of the current workspace’s `作品/` directory that contain `index.html`. Renaming and deleting change real files. Deleted projects cannot be restored from the workbench.
+- Whether the agent copies the starter into a new `作品/` folder depends on the selected preset and the agent turn.
 
 <a id="dev-note"></a>
 ### Dev Note

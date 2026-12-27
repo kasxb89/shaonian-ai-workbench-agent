@@ -570,7 +570,16 @@ const SERVICE_ROLES: ServiceRole[] = [
     pkg: 'api-workspace-files',
     title: 'Host workspace file Remote service',
     mode: 'core',
+    consumers: ['workbench-works'],
     note: 'Serves stat, paged text, byte windows, directory listings, and the change feed for files inside a Session\'s workspace root, confined by lstat, containment, and a stat re-check.',
+  },
+  {
+    key: 'workbenchWorks',
+    pkg: 'workbench-works',
+    title: 'Youth AI Workbench projects',
+    mode: 'service',
+    consumers: ['workbench-home'],
+    note: 'Manages local projects and starter examples in the session workspace. Publishes and withdraws static copies through a configured server.',
   },
   {
     key: 'workspaceChanges',

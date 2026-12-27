@@ -8,6 +8,7 @@ function fakePanels(): PanelActions {
     selectPanel: vi.fn(),
     retainMainPanels: vi.fn(),
     setSidebar: vi.fn(),
+    adjustTopNavigation: vi.fn(),
     toggleSidebar: vi.fn(),
     setViewportWidth: vi.fn(),
     setRightbar: vi.fn(),
@@ -17,6 +18,18 @@ function fakePanels(): PanelActions {
 }
 
 describe('LayoutController', () => {
+  it('releases each top navigation request once, including overlapping registrations', () => {
+    const panels = fakePanels()
+    const service = new LayoutController(panels, () => true, createSnapshotStore({ activePanelId: null }))
+    const first = service.mountTopNavigation()
+    const second = service.mountTopNavigation()
+    first()
+    first()
+    second()
+    expect(panels.adjustTopNavigation).toHaveBeenCalledTimes(4)
+    expect(vi.mocked(panels.adjustTopNavigation).mock.calls).toEqual([[1], [1], [-1], [-1]])
+  })
+
   it('forwards right column transitions to the constructor-supplied actions', () => {
     const panels = fakePanels()
     const service = new LayoutController(panels, () => true, createSnapshotStore({ activePanelId: null }))

@@ -144,7 +144,9 @@ The main Conversation body can keep room free at its inline end for something th
 
 The built-in composer exposes `conversation.input.placeholder` for an empty, editable Session input. A chain entry matches the owner's `sessionId` and renders localized text or non-interactive inline JSX such as `<kbd>/</kbd>`. The visible hint supplies the textbox's accessible name. When every selector returns `null`, the composer shows its usual home, Plan, or default hint. Workspace selection, blocked input, unavailable Sessions, and queue steering use the composer's own prompts.
 
-Stylesheets can target the composer layout with `[data-composer-stack]`. In the empty state, `[data-hero-chrome]` marks the heading and `[data-workspace-row]` marks the workspace picker row. The built-in input bar sets `data-composer-bar` to `hero` or `composer`. Within `[data-composer-tools]`, `[data-composer-primary]` selects the main action and excludes the separate Stop button when both are available.
+Stylesheets can target the composer layout with `[data-composer-stack]`. `[data-conversation-blank]` marks the header when no session or conversation is selected or the selected session and conversation are blank. In the empty state, `[data-hero-chrome]` marks the heading and `[data-workspace-row]` marks the workspace picker row. The built-in input bar sets `data-composer-bar` to `hero` or `composer`. The `conversation.input.dock` slot sits above the input bar when both session and input state are available.
+
+Within `[data-composer-tools]`, `[data-composer-modes]` groups permission and plan controls. `[data-composer-options]` groups the trailing controls from `conversation.input.right` and `conversation.input.model`. Expanding the activity controls hides this group. `[data-composer-primary]` selects the main action and excludes the separate Stop button when both are available.
 
 For plugins that replace `conversation.composer.bar`, `ComposerBarProps` defaults to a fixed set of child slots, so adding a slot to the built-in composer preserves existing plugin types. A replacement can use `ComposerBarProps<keyof typeof children>` to derive its render keys from the `children` table it passes to `slots.register`.
 
@@ -174,7 +176,7 @@ Two independent Escape presses in the focused Chat or Composer stop its current 
 
 ### Control geometry
 
-The attachment and send controls share a 32px diameter and the toolbar center line in both the initial composer and the docked composer.
+By default, the attachment and send controls share a 32px diameter and the toolbar center line in both the initial composer and the docked composer.
 
 The task panel keeps its heading and task text on one column, using equal leading slots without changing the icon artwork.
 

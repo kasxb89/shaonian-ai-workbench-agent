@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** The preview runs locally and draft choices do not submit a conversation turn. */
+/** Previews run locally and draft choices do not submit a conversation turn. */
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { WorkbenchHome, type ActivityActions } from '../src/client/WorkbenchHome.tsx'
@@ -154,13 +154,22 @@ it('opens a clean conversation home with a few prompts instead of the example pr
   expect(screen.getByRole('heading', { name: zh['home.headline'] })).toBeTruthy()
   expect(screen.queryByRole('button', { name: '运行' })).toBeNull()
   expect(screen.queryAllByRole('article')).toHaveLength(0)
-  fireEvent.click(button(zh['home.browse']))
+  fireEvent.click(button('全部 18 个方向'))
   expect(actions.openDirections).toHaveBeenCalledOnce()
   fireEvent.click(button(zh['home.prompt.web']))
   fireEvent.click(button(zh['home.prompt.web']))
   expect(actions.chooseDirection).toHaveBeenCalledExactlyOnceWith('web', zh['web.opener'])
   await waitFor(() => { expect(actions.showExample).toHaveBeenCalledWith('moon', false) })
   expect(screen.queryByRole('status')).toBeNull()
+})
+
+it('lets students run any featured example before choosing a workspace', () => {
+  const actions = mount('moon', false, false, true)
+  for (const example of ['story', 'moon', 'math', 'maze'] as const) {
+    fireEvent.click(button(`体验${zh[`nav.${example}`]}`))
+    expect(actions.showExample).toHaveBeenLastCalledWith(example, true)
+  }
+  expect(actions.chooseDirection).not.toHaveBeenCalled()
 })
 
 it('shows the failure status on the clean home when a direction cannot start', async () => {

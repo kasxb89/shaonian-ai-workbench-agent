@@ -3,41 +3,47 @@
 # After editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/youth/workbench-home/README.md
 /:
-  en: 5f08895148da6259
-  zh: 3fdcabf183e72f4c
+  en: 7b2d7703dca0bf0f
+  zh: cd86d99e2fc8696f
 /deepseek-ai-dsh-workbench-home:
   en: 30fe73d4ceeb322a
   zh: 6c03f6446b587d0a
 /deepseek-ai-dsh-workbench-home/summary:
-  en: d697f6579f416682
-  zh: 468aaabd0bb51ff2
+  en: 02b61d5923c677cd
+  zh: 2425fdecddeeff04
 /deepseek-ai-dsh-workbench-home/table-of-contents:
   en: 4e53164159b5ce41
   zh: 89582dc0294d0776
 /deepseek-ai-dsh-workbench-home/use-this-package:
-  en: b78db465713bbfc2
-  zh: 9369e0de74a8ba78
+  en: 65cf245f2d5dda97
+  zh: 798372b72ce7de89
 /deepseek-ai-dsh-workbench-home/use-this-package/conversation-home:
-  en: a1a2a7245bd87931
-  zh: 60cc1e75d624b692
+  en: 95a618801fc7fcea
+  zh: b66493d1eb527f6b
 /deepseek-ai-dsh-workbench-home/use-this-package/try-an-example:
-  en: fb945a14c5018b04
-  zh: 840a4db2a6d84748
+  en: ebbaedba1f5cc0d4
+  zh: 9ef956295d919c73
 /deepseek-ai-dsh-workbench-home/use-this-package/start-a-draft:
-  en: 52c70163666bf78b
-  zh: dd0508e40f0ba426
+  en: ac21e370bf6a6e0b
+  zh: fba8c9974ad65fcf
+/deepseek-ai-dsh-workbench-home/use-this-package/work-with-saved-projects:
+  en: 3da0d15a0eee1eda
+  zh: 82b3c81d7303317a
+/deepseek-ai-dsh-workbench-home/use-this-package/share-a-project:
+  en: f04130ba0e84fba5
+  zh: c102d5967949df6b
 /deepseek-ai-dsh-workbench-home/use-this-package/occupied-slots:
-  en: 7030ae6ece98db19
-  zh: 63d9a414a5dbaea2
+  en: 251945c1741e8928
+  zh: 933e3a7935a34f4c
 /deepseek-ai-dsh-workbench-home/model-experience:
-  en: 2061fe7c489f6c51
-  zh: 9acaba457915ec64
+  en: f95391efd69068a5
+  zh: b3fa8705571d34d2
 /deepseek-ai-dsh-workbench-home/model-experience/kv-cache-effect:
   en: 8c5e306e86cf3b3c
   zh: 672f3e82d586721e
 /deepseek-ai-dsh-workbench-home/known-limitations-and-deferred-work:
-  en: 3ac7caa5ddd4b932
-  zh: 137b4b616f7f90e8
+  en: 8dab5b1186ea3f85
+  zh: a895511ff2eb8a69
 /deepseek-ai-dsh-workbench-home/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 8ec3e73528ddb1a6

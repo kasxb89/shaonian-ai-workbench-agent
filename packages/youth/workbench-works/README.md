@@ -1,5 +1,5 @@
 ---
-description: "Host works gallery service for the Youth AI Workbench: lists works, imports editable starter examples, renames and removes works."
+description: "Manage Youth AI Workbench projects, import editable examples and publish or withdraw static copies."
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`ctx.workbenchWorks` serves the `workbenchWorks` Remote namespace for the Youth AI Workbench. It resolves the Session's workspace root through `ctx.workspaceFiles.scopeOf`: `list` returns one entry per folder directly under `作品/` that holds an `index.html`, with the page title, cover image, modification time and file count; `rename` moves a work folder and rewrites its page title; `delete` removes the folder with its contents; and `importExample` writes a shipped starter page to `示例/<example>/index.html` when no copy exists yet. The service only touches files under the Session workspace and adds no Session event or model input.
+Students can manage projects in the current workspace and import editable examples. A configured Host can publish a static copy of a project and return a public link. Students can update or withdraw that copy independently of the local files.
 
 ## Table of Contents
 
@@ -23,18 +23,34 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-The web-app bundle enables the `workbench-works` row. The Youth AI Workbench browser client mounts the `workbenchWorks` namespace and calls `list({ sessionId })`, `rename({ sessionId, folder, name })`, `delete({ sessionId, folder })` and `importExample({ sessionId, example })`; every call names its Session as the access resource and resolves the workspace root for that Session.
+The web-app bundle enables the `workbench-works` row. `ctx.workbenchWorks` serves the `workbenchWorks` Remote namespace. Every call names its Session as the access resource and resolves that Session’s workspace through `ctx.workspaceFiles.scopeOf`.
+
+### Local projects
+
+The browser client calls `list({ sessionId })`, `rename({ sessionId, folder, name })`, `delete({ sessionId, folder })` and `importExample({ sessionId, example })`.
 
 `list` skips entries that are not folders or lack an `index.html` and sorts works by latest modification time, newest first. A work title is the decoded text of the page's first `<title>` element within the first 32 KiB, falling back to the folder name. The cover is the first image file whose name starts with `cover`, `preview`, `screenshot`, `thumb` or `thumbnail`, otherwise the first image by name; recognized extensions are `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`, `.svg` and `.avif`. The file count includes only files directly inside the work folder.
 
 `rename` trims the proposed name, accepts 1 to 32 characters without `/ \ : * ? " < > |` or control characters, and rejects a name another work folder already uses with `workbench-works/name-taken`; a change of letter case alone is allowed. When the page is at most 1 MiB and has a `<title>`, the first title is replaced with the escaped new name. `delete` removes the work folder recursively. `importExample` accepts only the shipped example ids and leaves an existing `示例/<example>/index.html` unchanged, so edits to a starter copy survive later imports.
 
-Every method fails with `workbench-works/no-workspace` when the Session has no workspace root, `workbench-works/not-found` when the work folder is missing or not a direct child folder, `workbench-works/invalid-name` for a refused name, `workbench-works/name-taken` for a duplicate, `workbench-works/unknown-example` for an unshipped example id, and `workbench-works/io-failed` with the failed operation name for other filesystem failures.
+Every method fails with `workbench-works/no-workspace` when the Session has no workspace root. Local operations report `workbench-works/not-found` for a missing or indirect work folder, `workbench-works/invalid-name` for a refused name, `workbench-works/name-taken` for a duplicate, `workbench-works/unknown-example` for an unshipped example id, and `workbench-works/io-failed` with the failed operation name for other filesystem failures.
+
+### Publishing
+
+Publishing is disabled by default. Follow the [server and Host setup](../../../deploy/workbench-publisher/README.md) to set `publishOrigin` and `publishTokenFile` together. Invalid settings or an unreadable token file prevent the service from loading. The Host reads the token once at startup. The request timeout `publishTimeoutMs` defaults to 45,000 ms.
+
+When configured, opening My projects or My publications requests the workspace list from `publishOrigin`. Only confirming publication sends the folder name, title and static files. The dedicated server stores them in SQLite and serves them to anyone with the link. The browser generates the QR code locally. Withdraw works before clearing both settings and restarting the Host if you want the links to stop working. Disconnecting the Host alone leaves public copies available.
+
+`publish({ sessionId, folder })` collects static files under `作品/<folder>/`, including supported files in subfolders even if the page never uses them. It requires a nonempty `index.html` at the root. The Host skips dotfiles, dependency directories, common build settings and unsupported extensions. [File checks](src/publish-files.ts) reject symbolic links, hard-linked assets, conflicting paths and recognizable key patterns. The default limits are 300 files (`publishMaxFiles`) and 20 MiB of file content (`publishMaxBytes`).
+
+The Host hashes its machine name and absolute workspace path to select the server list. Publishing the same folder there replaces its snapshot at the same URL. The Host checks the returned metadata and requests the public URL with an anonymous `HEAD`. Success requires a `200` HTML response. If `workbench-works/publish-failed` reports `unverified`, refresh the list before retrying because the server may have committed the change.
+
+`publications({ sessionId })` returns the latest publications first, including those whose local folders have moved or disappeared. `unpublish({ sessionId, id })` withdraws a snapshot in this workspace and preserves local files.
 
 <a id="model-experience"></a>
 ## Model Experience
 
-None, as the service only lists, renames, deletes and writes workspace files for the browser presentation; the chosen agent preset, not this package, defines what reaches the model.
+None, as local project actions and publishing add no Session events or model input.
 
 #### KV Cache effect
 
@@ -45,6 +61,7 @@ None. This package does not build or send provider requests.
 <a id="known-limitations-and-deferred-work"></a>
 
 - Only direct child folders of `作品/` with an `index.html` at their root appear; nested or differently named entry pages are ignored. Cover detection is a filename heuristic, and `rename` rewrites only the first `<title>` of a page at or below 1 MiB. A rename or delete that races a running agent turn can fail with an I/O error. Examples are written only when absent, so a changed shipped starter never replaces an existing copy.
+- Moving the workspace or changing the Host machine name changes the publication list. Withdraw old links from the original workspace first. Review all files before publishing. Automated checks cannot identify every secret or personal detail.
 
 <a id="dev-note"></a>
 ### Dev Note

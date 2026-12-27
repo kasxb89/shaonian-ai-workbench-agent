@@ -22,9 +22,9 @@ function Rain({ t }: Locale) {
       </div>
       <div className={css.sample}>
         <svg viewBox="0 0 100 92" aria-hidden="true">
-          <path stroke="#a7d4ff" strokeWidth="3" strokeLinecap="round" d="M14 12l-4 9M33 7l-4 9m54-3-3 7m15 15-2 4M51 4v12" />
+          <path stroke="#4a9dff" strokeWidth="3" strokeLinecap="round" d="M14 12l-4 9M33 7l-4 9m54-3-3 7m15 15-2 4M51 4v12" />
           <g transform="rotate(14 50 43)">
-            <path fill="none" stroke="#f8f8fc" strokeWidth="5" strokeLinecap="round" d="M50 43v29a9 9 0 0 1-18 0" />
+            <path fill="none" stroke="#356190" strokeWidth="5" strokeLinecap="round" d="M50 43v29a9 9 0 0 1-18 0" />
             <path fill="#ff9260" d="M4 54a46 41 0 0 1 92 0q-10-10-25 0-20-11-42 0Q13 44 4 54" />
             <path fill="#ffd15d" d="M29 54Q30 21 50 13q18 8 21 41-20-11-42 0" />
           </g>
@@ -89,16 +89,16 @@ function Cafe({ t }: Locale) {
     <div className={css.lesson}>
       <div className={css.counter} role="status">
         <svg aria-hidden="true" viewBox="0 0 100 110">
-          <ellipse cx="49" cy="98" rx="43" ry="6" fill="#0003" />
+          <ellipse cx="49" cy="98" rx="43" ry="6" fill="#86471e21" />
           <g transform={large ? undefined : 'translate(9 18) scale(.82)'}>
             {drink === 'cocoa' && (
               <>
-                <path stroke="#fff1ce" fill="none" strokeWidth="9" d="M62 52h16a13 13 0 0 1 0 26H63" />
-                <path fill="#fff1ce" d="M10 39h62v30q0 29-31 29T10 69Z" />
+                <path stroke="#dc7c51" fill="none" strokeWidth="9" d="M62 52h16a13 13 0 0 1 0 26H63" />
+                <path fill="#ff9862" d="M10 39h62v30q0 29-31 29T10 69Z" />
                 <ellipse cx="41" cy="39" rx="31" ry="8" fill="#ffcf9e" />
                 <ellipse cx="41" cy="40" rx="26" ry="6" fill="#67372b" />
-                <path fill="none" stroke="#fff1ce" strokeWidth="4" strokeLinecap="round" d="M31 24c-8-9 10-9 1-20m15 21c-5-6 8-9 4-17" />
-                <path fill="#e36042" d="M41 81C10 59 36 55 41 65 46 55 72 59 41 81" />
+                <path fill="none" stroke="#ca8a66" strokeWidth="4" strokeLinecap="round" d="M31 24c-8-9 10-9 1-20m15 21c-5-6 8-9 4-17" />
+                <path fill="#fff4e3" d="M41 81C10 59 36 55 41 65 46 55 72 59 41 81" />
               </>
             )}
             {drink === 'juice' && (
@@ -180,11 +180,11 @@ function Pizza({ t }: Locale) {
                     <path fill="#57a24b" d="M61 31q6-3 4 2-4 6-8 3Z" />
                   </>
                 )}
-                <path fill="none" stroke="var(--wb-bg)" strokeWidth="1.4" d={`M${50 - spread} 0L50 50L${50 + spread} 0`} />
+                <path fill="none" stroke="var(--wb-panel)" strokeWidth="1.4" d={`M${50 - spread} 0L50 50L${50 + spread} 0`} />
                 {selected.includes(index) && (
                   <g transform={`rotate(${-degrees * index} 50 15)`}>
-                    <circle cx="50" cy="15" r="8" fill="var(--wb-lime)" />
-                    <path fill="none" stroke="var(--wb-bg)" strokeWidth="2.4" d="M46 15l3 3 6-7" />
+                    <circle cx="50" cy="15" r="8" fill="var(--wb-blue)" stroke="var(--wb-panel)" />
+                    <path fill="none" stroke="var(--wb-panel)" strokeWidth="2.4" d="M46 15l3 3 6-7" />
                   </g>
                 )}
               </svg>
@@ -216,8 +216,8 @@ type Dinosaur = typeof dinosaurs[number]
 function Specimen({ dinosaur }: { dinosaur: Dinosaur }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 240 150" className={css.specimen}>
-      <circle cx="120" cy="74" r="71" fill="#d9ff350d" />
-      <ellipse cx="119" cy="133" rx="87" ry="5" fill="#090d1b" />
+      <circle cx="120" cy="74" r="71" fill="#d3f1e8" />
+      <ellipse cx="119" cy="133" rx="87" ry="5" fill="#10423733" />
       {dinosaur === 'horns' && (
         <>
           <path fill="#37827c" d="M63 89l3 39h22l-6-33m50-3 11 36h19l-8-39" />

@@ -4,19 +4,37 @@
  * editable starter example pages under `示例/`, and renames or removes works.
  * @module @deepseek-ai/dsh-workbench-works
  */
-import type { Dirent } from 'node:fs'
+import { readFileSync, type Dirent } from 'node:fs'
 import { mkdir, open, readdir, readFile, rename as renameEntry, rm, stat, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { isAbsolute, join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
+import z from '@deepseek-ai/schemastery'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import { Remote, RemoteError, remoteErrorOf, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type {} from '@deepseek-ai/dsh-api-workspace-files'
 import { EXAMPLE_TEMPLATES } from './templates.ts'
+import { collectPublishFiles, type PublishLimits } from './publish-files.ts'
+import { Publisher } from './publisher.ts'
 import type {
   WorkExampleRequest, WorkExampleResult, WorkRenameRequest, WorkRemoveRequest, WorkbenchWorkEntry, WorksList, WorksListRequest,
+  WorkPublication, WorkPublishRequest, WorkUnpublishRequest,
 } from './types.ts'
 
 export type * from './types.ts'
+
+/** The Host reads the publishing credential once. Only the file path belongs in the profile. */
+export interface Config {
+  /** Dedicated HTTPS origin serving public pages and the publishing API. Leave both connection settings empty to disable publishing. */
+  publishOrigin?: string
+  /** Absolute path to a private file containing the Host's publishing token. */
+  publishTokenFile?: string
+  /** Total time in milliseconds for a request and any anonymous page check. */
+  publishTimeoutMs?: number
+  /** Maximum number of static files in a single publication. */
+  publishMaxFiles?: number
+  /** Maximum combined size of the original files in bytes before base64 encoding. */
+  publishMaxBytes?: number
+}
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -197,9 +215,77 @@ async function entryOf(worksRoot: string, folder: string): Promise<WorkbenchWork
 export default class WorkbenchWorks extends TypertRemoteService {
   static inject = ['workspaceFiles']
 
-  /** @param ctx - Host context carrying the workspace-files service. */
-  constructor(ctx: Context) {
+  static Config: z<Config, Required<Config>> = z.object({
+    publishOrigin: z.string().default(''),
+    publishTokenFile: z.string().default(''),
+    publishTimeoutMs: z.natural().min(1).max(2147483647).default(45000),
+    publishMaxFiles: z.natural().min(1).default(300),
+    publishMaxBytes: z.natural().min(1).default(20 * 1024 * 1024),
+  })
+
+  private readonly publisher: Publisher
+  private readonly limits: PublishLimits
+
+  /**
+   * @param ctx - Host context carrying the workspace-files service.
+   * @param config - Optional publication service endpoint, credential path and snapshot limits.
+   */
+  constructor(ctx: Context, config: Config = {}) {
     super(ctx, 'workbenchWorks')
+    const options = WorkbenchWorks.Config(config)
+    const path = options.publishTokenFile
+    if (path && !isAbsolute(path)) throw new Error('workbench-works: publishTokenFile must be an absolute path')
+    const publishToken = path ? readFileSync(path, 'utf8').trim() : ''
+    if (path && !publishToken) throw new Error('workbench-works: the publishing credential file is empty')
+    this.publisher = new Publisher({ ...options, publishToken })
+    this.limits = { maxBytes: options.publishMaxBytes, maxFiles: options.publishMaxFiles }
+  }
+
+  /**
+   * List the published snapshots for the active workspace, newest first.
+   * @param request - Session whose workspace owns the publication list.
+   * @param signal - Caller cancellation.
+   * @returns Server snapshots including works no longer on this machine.
+   */
+  @Remote({ resources: { session: (request: WorksListRequest) => request.sessionId } })
+  async publications(request: WorksListRequest, signal: AbortSignal): Promise<WorkPublication[]> {
+    const { root } = await this.locationOf(request.sessionId, signal)
+    return this.publisher.list(root, signal)
+  }
+
+  /**
+   * Upload one static work and verify its public URL before returning the share link.
+   * @param request - Session and selected work folder. Content comes from the Host filesystem.
+   * @param signal - Caller cancellation.
+   * @returns The publication after the public entry page responds.
+   */
+  @Remote({ resources: { session: (request: WorkPublishRequest) => request.sessionId } })
+  async publish(request: WorkPublishRequest, signal: AbortSignal): Promise<WorkPublication> {
+    const { root, worksRoot } = await this.locationOf(request.sessionId, signal)
+    const { folder } = request
+    try {
+      const files = await collectPublishFiles(worksRoot, folder, this.limits, signal)
+      const entry = files.find(file => file.path === ENTRY_FILE)
+      if (!entry) throw new RemoteError('workbench-works/publish-failed', 'No entry page', { reason: 'missing' })
+      const title = parseTitle(Buffer.from(entry.base64.slice(0, Math.ceil(TITLE_READ_LIMIT / 3) * 4), 'base64').toString('utf8')) ?? folder
+      return await this.publisher.publish(root, folder, title, files, signal)
+    } catch (error) {
+      signal.throwIfAborted()
+      if (remoteErrorOf(error)) throw error
+      throw new RemoteError('workbench-works/publish-failed', 'Could not prepare this work', { reason: 'failed' }, { cause: error })
+    }
+  }
+
+  /**
+   * Withdraw a public snapshot without deleting the local project.
+   * @param request - Session and server publication to withdraw.
+   * @param signal - Caller cancellation.
+   * @returns Completion after the server removes the snapshot. The local work stays intact.
+   */
+  @Remote({ resources: { session: (request: WorkUnpublishRequest) => request.sessionId } })
+  async unpublish(request: WorkUnpublishRequest, signal: AbortSignal): Promise<void> {
+    const { root } = await this.locationOf(request.sessionId, signal)
+    await this.publisher.unpublish(root, request.id, signal)
   }
 
   /** Resolve the workspace root and its `作品/` directory for a Session identity. */

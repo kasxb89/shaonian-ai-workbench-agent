@@ -537,6 +537,74 @@ Types: [Agent](core.md) · [RemoteStream](typert.md) · [SessionId](core.md)
 
 Source: [`packages/api/terminal-controller/src/index.ts`](../../packages/api/terminal-controller/src/index.ts)
 
+<a id="ctxworkbenchworks--workbenchworks"></a>
+
+### `ctx.workbenchWorks` — `WorkbenchWorks`
+
+Host `workbenchWorks` Remote service.
+
+```ts cordis-catalog
+/**
+ * List the published snapshots for the active workspace, newest first.
+ * @param request - Session whose workspace owns the publication list.
+ * @param signal - Caller cancellation.
+ * @returns Server snapshots including works no longer on this machine.
+ */
+@Remote({ resources: { session: (request: WorksListRequest) => request.sessionId } }) async publications(request: WorksListRequest, signal: AbortSignal): Promise<WorkPublication[]>
+
+/**
+ * Upload one static work and verify its public URL before returning the share link.
+ * @param request - Session and selected work folder. Content comes from the Host filesystem.
+ * @param signal - Caller cancellation.
+ * @returns The publication after the public entry page responds.
+ */
+@Remote({ resources: { session: (request: WorkPublishRequest) => request.sessionId } }) async publish(request: WorkPublishRequest, signal: AbortSignal): Promise<WorkPublication>
+
+/**
+ * Withdraw a public snapshot without deleting the local project.
+ * @param request - Session and server publication to withdraw.
+ * @param signal - Caller cancellation.
+ * @returns Completion after the server removes the snapshot. The local work stays intact.
+ */
+@Remote({ resources: { session: (request: WorkUnpublishRequest) => request.sessionId } }) async unpublish(request: WorkUnpublishRequest, signal: AbortSignal): Promise<void>
+
+/**
+ * List the work folders under the Session workspace's `作品/` directory.
+ * @param request - Session identity whose workspace holds the works.
+ * @param signal - caller cancellation.
+ * @returns the workspace root, works directory and entries ordered by latest modification.
+ */
+@Remote({ resources: { session: (request: WorksListRequest) => request.sessionId } }) async list(request: WorksListRequest, signal: AbortSignal): Promise<WorksList>
+
+/**
+ * Rename a work folder and update its entry page title.
+ * @param request - Session identity, current folder name and proposed name.
+ * @param signal - caller cancellation.
+ * @returns the renamed work entry.
+ */
+@Remote({ resources: { session: (request: WorkRenameRequest) => request.sessionId } }) async rename(request: WorkRenameRequest, signal: AbortSignal): Promise<WorkbenchWorkEntry>
+
+/**
+ * Delete a work folder and its contents.
+ * @param request - Session identity and folder name to delete.
+ * @param signal - caller cancellation.
+ * @returns completes after the folder is gone.
+ */
+@Remote({ resources: { session: (request: WorkRemoveRequest) => request.sessionId } }) async delete(request: WorkRemoveRequest, signal: AbortSignal): Promise<void>
+
+/**
+ * Write a shipped starter example page into `示例/<example>/index.html` when absent.
+ * @param request - Session identity and example id.
+ * @param signal - caller cancellation.
+ * @returns the workspace-relative path of the starter page.
+ */
+@Remote({ resources: { session: (request: WorkExampleRequest) => request.sessionId } }) async importExample(request: WorkExampleRequest, signal: AbortSignal): Promise<WorkExampleResult>
+```
+
+Types: [WorkExampleRequest](../../packages/youth/workbench-works/README.md#use-this-package) · [WorkExampleResult](../../packages/youth/workbench-works/README.md#use-this-package) · [WorkPublication](../../packages/youth/workbench-works/README.md#use-this-package) · [WorkPublishRequest](../../packages/youth/workbench-works/README.md#use-this-package) · [WorkRemoveRequest](../../packages/youth/workbench-works/README.md#use-this-package) · [WorkRenameRequest](../../packages/youth/workbench-works/README.md#use-this-package) · [WorkUnpublishRequest](../../packages/youth/workbench-works/README.md#use-this-package) · [WorkbenchWorkEntry](../../packages/youth/workbench-works/README.md#use-this-package) · [WorksList](../../packages/youth/workbench-works/README.md#use-this-package) · [WorksListRequest](../../packages/youth/workbench-works/README.md#use-this-package)
+
+Source: [`packages/youth/workbench-works/src/index.ts`](../../packages/youth/workbench-works/src/index.ts)
+
 <a id="ctxworkspacecontroller--workspacecontroller"></a>
 
 ### `ctx.workspaceController` — `WorkspaceController`

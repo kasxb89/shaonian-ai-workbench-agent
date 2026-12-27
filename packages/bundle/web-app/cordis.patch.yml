@@ -434,9 +434,12 @@
     - id: workbench-home
       name: '@deepseek-ai/dsh-workbench-home'
 
-    # Youth AI Workbench works gallery host: list, rename and remove works; import example starters.
+    # Work files and optional publication service. Credentials stay on the Host.
     - id: workbench-works
       name: '@deepseek-ai/dsh-workbench-works'
+      config:
+        publishOrigin: !!js process.env.WORKBENCH_PUBLISH_ORIGIN
+        publishTokenFile: !!js process.env.WORKBENCH_PUBLISH_TOKEN_FILE
 
     - id: ui-attachment
       name: '@deepseek-ai/dsh-client-ui-attachment'

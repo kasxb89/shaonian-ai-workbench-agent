@@ -1,10 +1,12 @@
-/** Student works wall opened from the sidebar: run, continue, rename, remove and star works. */
-import { useState } from 'react'
+/** Workspace album with project previews, favorites and file actions. */
+import { useCallback, useState, type SyntheticEvent } from 'react'
 import {
-  IconEditOutlineRegular, IconRefreshOutlineRegular, IconTrashOutlineRegular, IconTriangleRightFillRegular,
+  IconEditOutlineRegular, IconFolderOpenOutlineRegular, IconRefreshOutlineRegular, IconTrashOutlineRegular,
+  IconTriangleRightFillRegular, IconWarningOutlineRegular, Modal, TextShimmer, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
+import { Star } from './ActivityGallery.tsx'
 import type { WorkCard, WorksFailure, WorksState } from './works-store.ts'
 import css from './WorksGallery.module.css'
 
@@ -13,6 +15,7 @@ export interface WorksGalleryInjected {
   hooks: { works: ObservableSnapshot<WorksState> }
   refresh: () => void
   run: (work: WorkCard) => void
+  publish: (work: WorkCard) => void
   continueWork: (work: WorkCard) => void
   rename: (folder: string, name: string) => Promise<WorksFailure | null>
   remove: (folder: string) => Promise<WorksFailure | null>
@@ -20,19 +23,21 @@ export interface WorksGalleryInjected {
   openDirections: () => void
 }
 
-/** Full props of the works gallery entry. */
-export type WorksGalleryProps = PropsLocale<'workbench'> & InjectFace<WorksGalleryInjected>
-
-/** Star used for the favorite toggle. */
-function Star({ active }: { active: boolean }) {
-  return (
-    <svg width="17" height="17" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" fill={active ? 'currentColor' : 'none'} aria-hidden="true">
-      <path d="m12 2 3.1 6.4 7 1-5.1 5 1.2 7-6.2-3.3-6.2 3.3 1.2-7-5.1-5 7-1z" />
-    </svg>
-  )
+/** Gallery controls, including the workspace picker when hosted by the projects view. */
+export type WorksGalleryProps = PropsLocale<'workbench'> & InjectFace<WorksGalleryInjected> & {
+  onChooseWorkspace?: () => void
 }
 
-/** Relative label for a work's last modification time. */
+type Action = 'rename' | 'remove'
+type TileProps = Pick<WorksGalleryProps, 't' | 'run' | 'publish' | 'continueWork' | 'rename' | 'remove' | 'toggleFavorite'> & {
+  work: WorkCard
+  busy: boolean
+}
+type DialogProps = Pick<TileProps, 't' | 'work' | 'busy' | 'rename' | 'remove'> & {
+  action: Action
+  dismiss: () => void
+}
+
 function modifiedLabel(timestamp: number, t: WorksGalleryProps['t']): string {
   const elapsed = Math.max(0, Date.now() - timestamp)
   if (elapsed < 60_000) return t('works.time.now')
@@ -41,144 +46,220 @@ function modifiedLabel(timestamp: number, t: WorksGalleryProps['t']): string {
   return new Intl.DateTimeFormat(undefined, { month: 'numeric', day: 'numeric' }).format(new Date(timestamp))
 }
 
-/**
- * Render the works wall from the shared works store.
- * @param props - Works snapshot hook, gallery actions and translator.
- * @returns the gallery with its loading, empty and error states.
- */
-export function WorksGallery({
-  useWorks, refresh, run, continueWork, rename, remove, toggleFavorite, openDirections, t,
-}: WorksGalleryProps) {
-  const state = useWorks(value => value)
-  const [editing, setEditing] = useState<{ folder: string; name: string } | null>(null)
-  const [confirming, setConfirming] = useState<string | null>(null)
-  const [actionError, setActionError] = useState<{ folder: string; failure: WorksFailure } | null>(null)
-  const busy = state.busyFolder !== undefined
-
-  const beginRename = (work: WorkCard): void => {
-    setConfirming(null)
-    setActionError(null)
-    setEditing({ folder: work.folder, name: work.title })
-  }
-  const saveRename = (event: { preventDefault: () => void }): void => {
+function WorkDialog({ t, work, busy, rename, remove, action, dismiss }: DialogProps) {
+  const editing = action === 'rename'
+  const [name, setName] = useState(work.title)
+  const [failure, setFailure] = useState<WorksFailure | null>(null)
+  const invalid = editing && (name.trim() === '' || name.length > 32)
+  const close = useCallback(() => { if (!busy) dismiss() }, [busy, dismiss])
+  const submit = (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (editing === null) return
-    const { folder } = editing
-    const name = editing.name
-    void rename(folder, name).then((failure) => {
-      if (failure === null) {
-        setEditing(null)
-        setActionError(null)
-      } else {
-        setActionError({ folder, failure })
-      }
-    })
+    if (busy || invalid) return
+    const result = editing ? rename(work.folder, name) : remove(work.folder)
+    void result.then((error) => {
+      if (error === null) dismiss()
+      else setFailure(error)
+    }, () => { setFailure('failed') })
   }
-  const confirmRemove = (folder: string): void => {
-    void remove(folder).then((failure) => {
-      if (failure === null) {
-        setConfirming(null)
-        setActionError(null)
-      } else {
-        setActionError({ folder, failure })
-      }
-    })
-  }
+  return (
+    <Modal
+      open
+      className={css.dialog ?? ''}
+      contentClassName={css.dialogContent ?? ''}
+      onClose={close}
+      title={editing ? t('works.renameAria', { title: work.title }) : t('works.confirmLabel')}
+      closeLabel={t('close')}
+    >
+      <form className={css.form} onSubmit={submit} aria-busy={busy}>
+        {editing ? (
+          <label className={css.field}>
+            {t('works.renameLabel')}
+            <input
+              data-modal-autofocus
+              value={name}
+              maxLength={32}
+              disabled={busy}
+              aria-invalid={invalid || failure === 'invalid-name' || failure === 'name-taken'}
+              onChange={(event) => { setName(event.target.value); setFailure(null) }}
+            />
+          </label>
+        ) : (
+          <p className={css.warning}>{t('works.confirmText', { title: work.title })}</p>
+        )}
+        {failure !== null && <p className={css.error} role="alert">{t(`works.error.${failure}`)}</p>}
+        <div className={css.formButtons}>
+          <button type="button" data-modal-autofocus={editing ? undefined : true} className={css.secondary} onClick={close} disabled={busy}>
+            {t('works.cancel')}
+          </button>
+          <button type="submit" className={editing ? css.primary : css.danger} disabled={busy || invalid}>
+            {t(editing ? 'works.save' : 'works.remove')}
+          </button>
+        </div>
+      </form>
+    </Modal>
+  )
+}
 
+function WorkTile({ work, busy, run, publish, continueWork, rename, remove, toggleFavorite, t }: TileProps) {
+  const [action, setAction] = useState<Action | null>(null)
+  const dismiss = useCallback(() => { setAction(null) }, [])
+  const [failedUrl, setFailedUrl] = useState<string>()
+  const title = work.title
+  const starLabel = t(work.favorite ? 'works.unstar' : 'works.star', { title })
+  const editLabel = t('works.renameAria', { title })
+  const deleteLabel = t('works.removeAria', { title })
+  return (
+    <article className={css.tile} aria-label={title}>
+      <div className={css.preview}>
+        <button type="button" className={css.cover} onClick={() => { run(work) }} aria-label={t('works.runAria', { title })} disabled={busy}>
+          {work.coverUrl !== undefined && work.coverUrl !== failedUrl ? (
+            <img src={work.coverUrl} alt="" loading="lazy" onError={() => { setFailedUrl(work.coverUrl) }} />
+          ) : (
+            <span aria-hidden="true">{Array.from(title)[0]}</span>
+          )}
+        </button>
+        <Tooltip label={starLabel} side="bottom" portal>
+          <button
+            type="button"
+            className={css.star}
+            aria-label={starLabel}
+            aria-pressed={work.favorite}
+            disabled={busy}
+            onClick={() => { toggleFavorite(work.folder) }}
+          >
+            <Star active={work.favorite} />
+          </button>
+        </Tooltip>
+      </div>
+      <div className={css.caption}>
+        <h3 className={css.title}>{title}</h3>
+        <Tooltip label={editLabel} side="top" portal>
+          <button type="button" className={css.icon} aria-label={editLabel} disabled={busy} onClick={() => { setAction('rename') }}>
+            <IconEditOutlineRegular size={18} />
+          </button>
+        </Tooltip>
+        <Tooltip label={deleteLabel} side="top" portal>
+          <button type="button" className={css.icon} aria-label={deleteLabel} disabled={busy} onClick={() => { setAction('remove') }}>
+            <IconTrashOutlineRegular size={18} />
+          </button>
+        </Tooltip>
+      </div>
+      <p className={css.meta}>{t('works.meta', { files: work.fileCount, time: modifiedLabel(work.updatedAt, t) })}</p>
+      <div className={css.actions}>
+        <button type="button" className={css.secondary} disabled={busy} onClick={() => { run(work) }}>
+          <IconTriangleRightFillRegular size={15} />
+          {t('works.run')}
+        </button>
+        <button type="button" className={css.continue} disabled={busy} onClick={() => { continueWork(work) }}>
+          {t('works.continue')}
+        </button>
+        <button type="button" className={css.primary} aria-label={t('publication.publishAria', { title })}
+          disabled={busy} onClick={() => { publish(work) }}>
+          {t('publication.publish')}
+        </button>
+      </div>
+      {action !== null && (
+        <WorkDialog
+          t={t}
+          action={action}
+          work={work}
+          busy={busy}
+          rename={rename}
+          remove={remove}
+          dismiss={dismiss}
+        />
+      )}
+    </article>
+  )
+}
+
+/**
+ * List projects from one workspace. Switching sessions drops any pending edit and favorite filter.
+ * @param props - Store selector, localized labels, project operations and navigation commands.
+ * @returns A responsive album or a workspace, loading, empty or retry prompt.
+ */
+export function WorksGallery({ useWorks, ...props }: WorksGalleryProps) {
+  const state = useWorks(value => value)
+  return <Album key={state.sessionId} state={state} {...props} />
+}
+
+function Album({
+  state, refresh, run, publish, continueWork, rename, remove, toggleFavorite, openDirections, onChooseWorkspace, t,
+}: Omit<WorksGalleryProps, 'useWorks'> & { state: WorksState }) {
+  const [savedOnly, setSavedOnly] = useState(false)
+  const works = savedOnly ? state.works.filter(work => work.favorite) : state.works
+  const busy = state.busyFolder !== undefined || state.phase === 'loading'
   return (
     <section className={css.gallery} aria-label={t('works.title')}>
       <header className={css.header}>
-        <h2>{t('works.title')}</h2>
-        {state.phase === 'ready' && <span role="status" className={css.count}>{t('works.count', { count: state.works.length })}</span>}
-        <button type="button" className={css.refresh} aria-label={t('works.refresh')} disabled={state.sessionId === undefined} onClick={refresh}>
-          <IconRefreshOutlineRegular size={17} />
-        </button>
+        <div className={css.headline}>
+          <h2 className={css.heading}>{t('works.title')}</h2>
+          {state.phase === 'ready' && <span role="status" className={css.count}>{t('works.count', { count: works.length })}</span>}
+        </div>
+        {state.works.length > 0 && (
+          <div className={css.filters}>
+            <button type="button" aria-pressed={!savedOnly} onClick={() => { setSavedOnly(false) }}>{t('gallery.all')}</button>
+            <button type="button" aria-pressed={savedOnly} onClick={() => { setSavedOnly(true) }}>
+              <Star active={savedOnly} />
+              {t('gallery.saved')}
+            </button>
+          </div>
+        )}
+        <Tooltip label={t('works.refresh')} side="bottom" portal>
+          <button type="button" className={css.icon} aria-label={t('works.refresh')} disabled={busy || state.sessionId === undefined} onClick={refresh}>
+            <IconRefreshOutlineRegular size={20} />
+          </button>
+        </Tooltip>
       </header>
-      {state.phase === 'idle' && <p className={css.hint}>{t('works.noSession')}</p>}
-      {state.phase === 'loading' && state.works.length === 0 && <p className={css.hint} role="status">{t('works.loading')}</p>}
-      {state.phase === 'error' && (
-        <div className={css.empty}>
-          <p role="alert">{t('works.loadFailed')}</p>
-          <button type="button" onClick={refresh}>{t('works.retry')}</button>
-        </div>
-      )}
-      {state.phase === 'ready' && state.works.length === 0 && (
-        <div className={css.empty}>
-          <p>{t('works.empty')}</p>
-          <button type="button" onClick={openDirections}>{t('works.goCreate')}</button>
-        </div>
-      )}
-      <div className={css.list}>
-        {state.works.map((work) => {
-          const isEditing = editing?.folder === work.folder
-          const isConfirming = confirming === work.folder
-          const folderBusy = state.busyFolder === work.folder
-          const folderError = actionError?.folder === work.folder ? actionError.failure : null
-          return (
-            <article key={work.folder} className={css.card} aria-label={work.title}>
-              <div className={css.coverWrap}>
-                <button type="button" className={css.cover} onClick={() => { run(work) }} aria-label={t('works.runAria', { title: work.title })}>
-                  {work.coverUrl !== undefined
-                    ? <img src={work.coverUrl} alt="" />
-                    : <span className={css.coverFallback} aria-hidden="true">{work.title.slice(0, 1)}</span>}
-                  <span className={css.coverPlay} aria-hidden="true"><IconTriangleRightFillRegular size={18} /></span>
-                </button>
-                <button
-                  type="button"
-                  className={css.star}
-                  aria-label={t(work.favorite ? 'works.unstar' : 'works.star', { title: work.title })}
-                  aria-pressed={work.favorite}
-                  onClick={() => { toggleFavorite(work.folder) }}
-                >
-                  <Star active={work.favorite} />
-                </button>
-              </div>
-              <div className={css.info}>
-                {isEditing ? (
-                  <form className={css.renameForm} onSubmit={saveRename}>
-                    <input
-                      autoFocus
-                      value={editing.name}
-                      maxLength={32}
-                      aria-label={t('works.renameLabel')}
-                      disabled={folderBusy}
-                      onChange={(event) => { setEditing({ folder: work.folder, name: event.target.value }) }}
-                    />
-                    <div className={css.actions}>
-                      <button type="submit" className={css.run} disabled={folderBusy || editing.name.trim() === ''}>{t('works.save')}</button>
-                      <button type="button" className={css.ghost} onClick={() => { setEditing(null); setActionError(null) }}>{t('works.cancel')}</button>
-                    </div>
-                  </form>
-                ) : (
-                  <>
-                    <h3 className={css.title}>{work.title}</h3>
-                    <p className={css.meta}>{t('works.meta', { files: work.fileCount, time: modifiedLabel(work.updatedAt, t) })}</p>
-                    <div className={css.actions}>
-                      <button type="button" className={css.run} disabled={busy} onClick={() => { run(work) }}>{t('works.run')}</button>
-                      <button type="button" className={css.continue} disabled={busy} onClick={() => { continueWork(work) }}>{t('works.continue')}</button>
-                      <button type="button" className={css.icon} aria-label={t('works.renameAria', { title: work.title })} disabled={busy} onClick={() => { beginRename(work) }}>
-                        <IconEditOutlineRegular size={16} />
-                      </button>
-                      <button type="button" className={css.icon} aria-label={t('works.removeAria', { title: work.title })} disabled={busy} onClick={() => { setActionError(null); setConfirming(work.folder) }}>
-                        <IconTrashOutlineRegular size={16} />
-                      </button>
-                    </div>
-                  </>
-                )}
-                {folderError !== null && <p className={css.error} role="alert">{t(`works.error.${folderError}`)}</p>}
-                {isConfirming && (
-                  <div className={css.confirm} role="group" aria-label={t('works.confirmLabel')}>
-                    <p>{t('works.confirmText', { title: work.title })}</p>
-                    <div className={css.actions}>
-                      <button type="button" className={css.danger} disabled={folderBusy} onClick={() => { confirmRemove(work.folder) }}>{t('works.remove')}</button>
-                      <button type="button" className={css.ghost} onClick={() => { setConfirming(null) }}>{t('works.cancel')}</button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </article>
-          )
-        })}
+      <div className={css.results}>
+        {state.phase === 'idle' && (
+          <div className={css.empty}>
+            <IconFolderOpenOutlineRegular size={48} />
+            <p>{t('works.noSession')}</p>
+            {onChooseWorkspace && <button type="button" className={css.primary} onClick={onChooseWorkspace}>{t('works.chooseWorkspace')}</button>}
+          </div>
+        )}
+        {state.phase === 'loading' && works.length === 0 && (
+          <div className={css.empty} role="status"><TextShimmer>{t('works.loading')}</TextShimmer></div>
+        )}
+        {state.phase === 'error' && (
+          <div className={css.empty}>
+            <IconWarningOutlineRegular size={42} />
+            <p role="alert">{t('works.loadFailed')}</p>
+            <button type="button" className={css.primary} onClick={refresh}>{t('works.retry')}</button>
+          </div>
+        )}
+        {state.phase === 'ready' && state.works.length === 0 && (
+          <div className={css.empty}>
+            <div className={`${css.postcard} wb-animation`} aria-hidden="true" />
+            <p>{t('works.empty')}</p>
+            <button type="button" className={css.primary} onClick={openDirections}>{t('works.goCreate')}</button>
+          </div>
+        )}
+        {state.phase === 'ready' && state.works.length > 0 && works.length === 0 && (
+          <div className={css.empty}>
+            <Star active />
+            <p>{t('works.noFavorites')}</p>
+          </div>
+        )}
+        {works.length > 0 && (
+          <div className={css.list} aria-busy={busy}>
+            {works.map(work => (
+              <WorkTile
+                key={work.folder}
+                t={t}
+                work={work}
+                busy={busy}
+                run={run}
+                publish={publish}
+                continueWork={continueWork}
+                rename={rename}
+                remove={remove}
+                toggleFavorite={toggleFavorite}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )

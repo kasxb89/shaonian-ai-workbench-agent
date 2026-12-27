@@ -24,8 +24,8 @@ export interface CreationStepsInjected {
   advanceStep: (sessionId: SessionId, index: number, stepCount: number) => void
 }
 
-/** Full props of the creation steps overlay entry. */
-export type CreationStepsProps = PropsRuntime<'conversation.input.overlay'> & InjectFace<CreationStepsInjected> & PropsLocale<'workbench'>
+/** Full props of the creation steps dock entry. */
+export type CreationStepsProps = PropsRuntime<'conversation.input.dock'> & InjectFace<CreationStepsInjected> & PropsLocale<'workbench'>
 
 /** Props consumed by the creation steps view, without the framework standard seat. */
 export type CreationStepsViewProps = Pick<
@@ -34,7 +34,7 @@ export type CreationStepsViewProps = Pick<
 >
 
 /**
- * Render the floating creation steps bar above the composer while a started direction is active.
+ * Render the steps in the composer stack while a started direction is active.
  * @param props - Session identity, step snapshot hook, wizard verbs and translator.
  * @returns the collapsed chip or expanded steps bar, or null without an active wizard.
  */
@@ -76,7 +76,7 @@ export function CreationSteps({
             <IconCloseOutlineRegular size={16} />
           </button>
         </header>
-        <ol className={css.steps}>
+        <ol className={css.steps} data-count={steps.length}>
           {steps.map((item, index) => {
             const done = index < progress.done
             return (
@@ -88,7 +88,7 @@ export function CreationSteps({
                   aria-pressed={done}
                   onClick={() => { toggleDone(sessionId, index, steps.length) }}
                 >
-                  {done && <IconCheckOutlineRegular size={12} />}
+                  {done ? <IconCheckOutlineRegular size={15} /> : <span aria-hidden="true">{index + 1}</span>}
                 </button>
                 <button
                   type="button"

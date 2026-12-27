@@ -55,6 +55,8 @@ The root-scoped `sidebar.session.action` HOC slot wraps the New Session button a
 
 Deployments can use the root-scoped `sidebar.workbench` HOC to add navigation around the panel and Workspace browser. Keep the browser available through `children`, use `wide` to distinguish full navigation from the rail, and call `closeDrawer()` when opening a destination on mobile. Settings and footer actions remain outside this layer.
 
+When the [layout](../ui-layout/README.md) supplies `horizontal: true` and `sidebar.workbench` has an occupant, the occupant renders the top navigation and receives the panel and Workspace browser as `children`. The header renders `sidebar.footer.action` and `sidebar.settings` beside the navigation with `wide: false`. The conventional brand row and collapse controls belong to the vertical layout.
+
 Expanded content follows the frame's column width, including its transitions: while the layout owner share reports `animating`, the sidebar eases its own width on the frame's track curve. During a live collapse, the content fades out at its frozen expanded width, the upper controls share one fade and leftward translation into the 56px rail, and the layout's column slide ends the motion. A page that starts collapsed renders the rail statically, and reduced-motion mode disables both transitions. The bottom-pinned `sidebar.settings` control shares the fade timing but has no horizontal translation.
 
 On Windows Electron, `html[data-windows-titlebar]` fixes the sidebar toggle in the caption's top-left corner in both states, aligned with New Session's left edge only when expanded. The expanded brand sits below the caption and above New Session, with 8px of extra space above that button. Collapsing hides the brand and sidebar content and places New Session between the sidebar toggle and the Desktop-owned menus. The sidebar sets the root `--dsh-windows-menu-start` to 84px when collapsed; the Desktop preload uses it to position its menu after New Session and defaults to 48px when expanded. Caption icon buttons use centered 16px glyphs in 28px controls with the compact control radius and exclude themselves from the window drag region. The sidebar toggle and New Session bubbles open below the caption, where the Desktop-owned menu text cannot cover them; an occupying `sidebar.toggle.badge` chooses its own bubble side.
@@ -98,7 +100,7 @@ The sidebar root supplies inherited CSS properties to `sidebar.workspaces` and `
 
 ### Slot discipline
 
-Declaration-aware `slots.inject()` lets a replacing package activate before or after the sidebar. The foot is the `sidebar.settings` seat: the sidebar renders only the bottom-pinned layout slot and shares its column state (`wide`). The `/client` exports are the plugin body (`apply`/`inject`) plus the contract types only; SidebarRoot, the row components, and the tree derivation remain package-internal behind the slot registration.
+Declaration-aware `slots.inject()` lets a replacing package activate before or after the sidebar. In the vertical layout, the sidebar renders `sidebar.settings` in its bottom-pinned footer and shares its column state (`wide`). The `/client` exports are the plugin body (`apply`/`inject`) plus the contract types only; SidebarRoot, the row components, and the tree derivation remain package-internal behind the slot registration.
 
 </details>
 

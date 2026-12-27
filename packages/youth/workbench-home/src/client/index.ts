@@ -15,19 +15,20 @@ import { fileAddressFor } from '@deepseek-ai/dsh-util-workspace-path'
 import type {} from '@deepseek-ai/dsh-workbench-works/remote'
 import workbenchWorksRemote from '@deepseek-ai/dsh-workbench-works/remote'
 import './theme.css'
+import './shell.css'
 import './composer.css'
 import { CreationSteps, type CreationStepsInjected } from './CreationSteps.tsx'
 import { en, zh } from './locales.ts'
 import { StepsStore } from './steps-store.ts'
 import { OwnedDrafts } from './draft-ownership.ts'
-import { WorkbenchHero, WorkbenchPlaceholder, type WorkbenchHeroInjected } from './WorkbenchHero.tsx'
+import { WorkbenchAssistant, WorkbenchHero, WorkbenchPlaceholder, type WorkbenchHeroInjected } from './WorkbenchHero.tsx'
 import {
   WorkbenchCreate, WorkbenchNavigation, WorkbenchSidebarMark, WorkbenchSidebarName,
   type WorkbenchNavigationInjected,
 } from './WorkbenchBrand.tsx'
 import { WORKBENCH_DIRECTIONS, type Direction, type Example } from './directions.ts'
-import { createWorkbenchBackdrop } from './WorkbenchBackdrop.ts'
 import { WorksStore, type WorkCard } from './works-store.ts'
+import { PublicationStore } from './publication-store.ts'
 
 /** Services used by workbench navigation, preset selection and draft initialization. */
 export const inject = [
@@ -55,14 +56,10 @@ export async function apply(ctx: ClientContext): Promise<() => Promise<void>> {
   }
 }
 
-/** Register dictionaries, backdrop, slots and the stores they share. */
+/** Register dictionaries, navigation, slots and the stores they share. */
 function registerWorkbench(ctx: ClientContext): void {
   ctx.effect(() => ctx.locale.register('workbench', { zh, en, es: en, ja: en, fr: en, pt: en, de: en, ru: en }), 'workbench: dictionaries')
-  ctx.effect(() => {
-    const backdrop = createWorkbenchBackdrop()
-    document.body.prepend(backdrop)
-    return () => { backdrop.remove() }
-  }, 'workbench: backdrop')
+  ctx.effect(() => ctx.layout.mountTopNavigation(), 'workbench: top navigation')
   const t = ctx.locale.bind('workbench')
   const example = createSnapshotStore<Example>('moon')
   const directions = createSnapshotStore(false)
@@ -85,6 +82,12 @@ function registerWorkbench(ctx: ClientContext): void {
     },
   })
   ctx.effect(() => () => { worksStore.dispose() }, 'workbench: works covers')
+  const publications = new PublicationStore({
+    list: sessionId => ctx.remote.workbenchWorks.publications({ sessionId }),
+    publish: (sessionId, folder) => ctx.remote.workbenchWorks.publish({ sessionId, folder }),
+    unpublish: (sessionId, id) => ctx.remote.workbenchWorks.unpublish({ sessionId, id }),
+  })
+  ctx.effect(() => () => { publications.setSession(undefined) }, 'workbench: publications')
   const steps = new StepsStore()
   /** Draft text last written wholly by the workbench, per Session, so switching direction replaces it instead of stacking. */
   const drafts = new OwnedDrafts()
@@ -118,6 +121,7 @@ function registerWorkbench(ctx: ClientContext): void {
       const id = main()?.id
       steps.setMainSession(id)
       worksStore.setSession(id)
+      publications.setSession(id)
     }
     sync()
     return ctx.sessions.list.subscribe(sync)
@@ -146,6 +150,9 @@ function registerWorkbench(ctx: ClientContext): void {
     return true
   }
   const continueWork = (work: WorkCard): void => {
+    ctx.layout.selectPanel(null)
+    directions.set(false)
+    greeting.set(true)
     const prompt = t('works.continueDraft', { title: work.title, path: work.entryPath })
     const current = main()
     if (current?.blank === true && insertDraft(current.id, prompt)) return
@@ -187,17 +194,14 @@ function registerWorkbench(ctx: ClientContext): void {
     inject: (): WorkbenchNavigationInjected => ({
       onHome,
       onDirections,
-      onExample: (id) => {
-        showExample(id, false)
-        showHome(false)
-      },
       refreshWorks: () => { void worksStore.refresh() },
       runWork,
       continueWork,
       renameWork: (folder, name) => worksStore.rename(folder, name),
       removeWork: folder => worksStore.remove(folder),
       toggleWorkFavorite: (folder) => { worksStore.toggleFavorite(folder) },
-      hooks: { example, directions, works: worksStore.state },
+      publicationActions: publications.actions,
+      hooks: { directions, works: worksStore.state, publications: publications.state },
     }),
   }, WorkbenchNavigation))
   ctx.slots.inject('conversation.hero.frame', () => ctx.slots.register({
@@ -245,8 +249,8 @@ function registerWorkbench(ctx: ClientContext): void {
       },
     }),
   }, WorkbenchHero))
-  ctx.slots.inject('conversation.input.overlay', () => ctx.slots.register({
-    name: 'conversation.input.overlay', id: 'youth-steps', order: 4, locale: 'workbench',
+  ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
+    name: 'conversation.input.dock', id: 'youth-steps', order: 4, locale: 'workbench',
     inject: (): CreationStepsInjected => ({
       hooks: { steps: steps.state, locale: ctx.locale },
       select: (id, index) => { steps.select(id, index) },
@@ -257,6 +261,9 @@ function registerWorkbench(ctx: ClientContext): void {
       advanceStep: (id, index, stepCount) => { steps.advanceAfterInsert(id, index, stepCount) },
     }),
   }, CreationSteps))
+  ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
+    name: 'conversation.input.left', id: 'workbench-assistant', order: 0, locale: 'workbench',
+  }, WorkbenchAssistant))
   ctx.slots.inject('conversation.input.placeholder', () => ctx.slots.register({
     name: 'conversation.input.placeholder', locale: 'workbench',
     select: ({ sessionId }) => ctx.sessions.list.getSnapshot().byId[sessionId]?.blank ? {} : null,

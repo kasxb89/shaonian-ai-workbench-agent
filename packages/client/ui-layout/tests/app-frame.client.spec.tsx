@@ -195,6 +195,39 @@ afterEach(() => {
 })
 
 describe('AppFrame', () => {
+  it('retains one horizontal navigation above wide and narrow panels without changing the saved sidebar width', () => {
+    document.documentElement.dataset.platform = 'darwin'
+    const { frame, instance, sidebarOwner, rightOwner } = mountFrame()
+    const sidebar = frame.querySelector('[data-app-sidebar]')
+    act(() => {
+      instance.actions.setSidebar(356)
+      instance.actions.adjustTopNavigation(1)
+      instance.actions.toggleSidebar()
+      instance.actions.setSidebar(415)
+    })
+    expect(frame.hasAttribute('data-navigation-top')).toBe(true)
+    expect(sidebarOwner()).toEqual({ horizontal: true, collapsed: false, drawer: false, width: 1920, animating: false })
+    expect(frame.querySelectorAll('[data-app-sidebar]')).toHaveLength(1)
+    expect(frame.querySelector('[data-side="sidebar"]')).toBeNull()
+    expect(tracks(frame)).toEqual([0, 0])
+    resize(800)
+    expect(rightOwner().canShow).toBe(true)
+    act(() => { instance.actions.openRightbar(true, false) })
+    expect(tracks(frame)).toEqual([0, 360])
+    act(() => { instance.actions.openRightbar(false, true) })
+    expect(sidebar?.hasAttribute('inert')).toBe(true)
+    act(() => { instance.actions.closeRightbar() })
+    expect(sidebar?.hasAttribute('inert')).toBe(false)
+    resize(390)
+    expect(sidebarOwner()).toEqual({ horizontal: true, collapsed: false, drawer: false, width: 390, animating: false })
+    expect(frame.querySelector('[data-sidebar-mask], [data-shell-leading]')).toBeNull()
+    act(() => { instance.actions.adjustTopNavigation(-1) })
+    expect(frame.hasAttribute('data-navigation-top')).toBe(false)
+    expect(sidebarOwner()).toMatchObject({ collapsed: true, drawer: true })
+    resize(1920)
+    expect(tracks(frame)).toEqual([356, 0])
+  })
+
   it('gives the centre the full width while no plugin occupies the sidebar', () => {
     sidebarOccupied.set(false)
     const { frame, sidebarOwner } = mountFrame()

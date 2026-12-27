@@ -1,0 +1,107 @@
+/* Portaled dialogs share the workbench palette even in a dark host. */
+.dialog[role='dialog'] {
+  --dsw-alias-label-primary: var(--wb-ink);
+  --dsw-alias-label-secondary: var(--wb-muted);
+  --dsw-alias-label-primary-foreground: var(--wb-panel);
+  --dsw-alias-button-primary-fill: var(--wb-blue);
+  --dsw-alias-button-primary-hover: color-mix(in srgb, var(--wb-blue) 86%, var(--wb-ink));
+  --dsw-alias-interactive-bg-hover: var(--wb-bg);
+  --dsh-button-outline-color: var(--wb-line);
+  color-scheme: light;
+  width: min(440px, 100%);
+  max-height: 100%;
+  color: var(--wb-ink);
+  background: var(--wb-panel);
+  overflow-wrap: anywhere;
+}
+
+.content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.body p {
+  margin: 0;
+}
+
+.lead {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.notice,
+.result {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--wb-bg);
+}
+
+.note,
+.url {
+  color: var(--wb-muted);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.qr {
+  width: min(240px, 100%);
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--wb-line);
+}
+
+.url {
+  user-select: all;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error {
+  color: var(--dsw-static-red-600);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.open {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--dsw-radius-md);
+  color: var(--wb-blue);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .open:hover {
+    background: var(--wb-bg);
+  }
+}
+
+.actions :focus-visible {
+  outline: 2px solid var(--wb-blue);
+  outline-offset: 2px;
+}

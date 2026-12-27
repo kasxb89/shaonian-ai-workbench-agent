@@ -613,3 +613,10 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 | Package | Config | Description |
 |---|---|---|
 | `@deepseek-ai/dsh-workspace` | yes | Workspace entity registry (ctx.workspaceRegistry): durable workspace records, their saved environments, and session membership by id over the domain data form for the DeepSeek Harness |
+
+## youth
+
+| Package | Config | Description |
+|---|---|---|
+| `@deepseek-ai/dsh-workbench-home` | no | Youth AI workbench with interactive examples, guided drafts and workspace navigation |
+| `@deepseek-ai/dsh-workbench-works` | yes | Host works gallery service for the Youth AI Workbench: lists works, imports editable starter examples, renames and removes works |

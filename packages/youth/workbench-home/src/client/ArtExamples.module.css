@@ -5,8 +5,8 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   color: var(--wb-ink);
-  background: var(--wb-bg);
-  font-size: clamp(14px, 2cqw, 18px);
+  background: var(--wb-panel);
+  font-size: clamp(14px, 2cqw, 17px);
   font-variant-numeric: tabular-nums;
   line-height: 1.45;
 }
@@ -14,7 +14,8 @@
 .caption {
   text-align: center;
   text-wrap: balance;
-  padding: 10px 16px 0;
+  padding: 12px 16px 0;
+  font-size: 1.06em;
 }
 
 .controls,
@@ -28,13 +29,13 @@
 .controls {
   justify-content: center;
   gap: 6px clamp(10px, 3cqw, 28px);
-  padding: 10px clamp(10px, 3cqw, 24px);
+  padding: clamp(10px, 2.5cqmin, 16px) clamp(10px, 3cqw, 24px);
 }
 
 .controls label {
   flex: 1;
   min-width: 0;
-  max-width: 380px;
+  max-width: 400px;
   white-space: nowrap;
 }
 
@@ -43,7 +44,7 @@
   min-width: 0;
   height: 34px;
   margin: 0;
-  accent-color: var(--wb-lime);
+  accent-color: var(--wb-blue);
   cursor: pointer;
 }
 
@@ -57,30 +58,31 @@
 
 .controls button {
   flex: none;
-  padding: 6px 12px;
-  min-height: 34px;
+  padding: 8px 16px;
+  min-height: 40px;
   gap: 6px;
   font: inherit;
   font-weight: 500;
   color: var(--wb-ink);
   background: var(--wb-panel);
   border: 1px solid var(--wb-line);
-  border-radius: 9px;
+  border-radius: 11px;
 }
 
 .controls .primary {
-  color: var(--wb-bg);
-  background: var(--wb-lime);
+  color: var(--wb-panel);
+  background: var(--wb-blue);
   border-color: transparent;
 }
 
 .controls button:disabled {
   cursor: default;
-  opacity: 0.6;
+  color: var(--wb-muted);
+  background: var(--wb-bg);
 }
 
 .scene :is(button, input):focus-visible {
-  outline: 2px solid var(--wb-ink);
+  outline: 2px solid var(--wb-blue);
   outline-offset: 2px;
 }
 
@@ -106,14 +108,18 @@
 }
 
 .footer .controls button {
-  min-width: 6.8em;
+  min-width: min(7em, 32cqw);
 }
 
 .footer .controls span,
 .controls label span {
-  min-width: 3ch;
+  min-width: 5ch;
   text-align: center;
-  color: var(--wb-lime);
+  color: var(--wb-blue);
+}
+
+.controls label span {
+  text-align: end;
 }
 
 .sky {
@@ -211,8 +217,9 @@
 }
 
 .swatches button[aria-pressed='true'] {
-  border-color: var(--wb-lime);
-  color: var(--wb-lime);
+  background: var(--wb-bg);
+  border-color: var(--wb-blue);
+  color: var(--wb-blue);
 }
 
 .space,
@@ -225,7 +232,7 @@
   background:
     radial-gradient(circle at 28% 14%, #fff9 1px, transparent 1.5px) 0 0 / 107px 83px,
     radial-gradient(circle at 67% 38%, #c7aaffc7 1px, transparent 2px) 0 0 / 163px 151px,
-    radial-gradient(ellipse at center, #382166, #171837 67%, var(--wb-bg));
+    radial-gradient(ellipse at center, #382166, #171837 67%, #080d24);
 }
 
 .space .planet {
@@ -236,10 +243,15 @@
   border: none;
   padding: 0;
   font: inherit;
-  color: var(--wb-ink);
+  color: white;
   border-radius: 50%;
   corner-shape: round;
   user-select: none;
+}
+
+.space .planet:focus-visible {
+  outline-color: white;
+  outline-offset: 5px;
 }
 
 .orb,
@@ -271,7 +283,7 @@
 .counter {
   position: relative;
   font-size: 13cqmin;
-  text-shadow: 0 2px 8px #371166;
+  text-shadow: 0 1px 4px #271351, 0 2px 12px #271351;
 }
 
 @keyframes ripple {
@@ -345,8 +357,15 @@
 }
 
 @media (hover: hover) {
-  .scene .controls button:enabled:hover {
-    border-color: var(--wb-ink);
+  .controls button:enabled:hover {
+    border-color: var(--wb-blue);
+    color: var(--wb-blue);
+    background: var(--wb-bg);
+  }
+
+  .controls .primary:enabled:hover {
+    color: var(--wb-panel);
+    background: color-mix(in srgb, var(--wb-blue) 80%, var(--wb-ink));
   }
 
   .planet:hover .orb {
@@ -360,12 +379,12 @@
   }
 
   .pulse {
-    border: 2px solid var(--wb-lime);
+    border: 2px solid #b1e4ff;
     animation: ripple 500ms ease-out forwards;
   }
 }
 
-@container (max-width: 520px) {
+@container (max-width: 620px) {
   .painting + .controls {
     flex-direction: column;
   }
@@ -376,5 +395,20 @@
 
   .scene .controls button {
     padding-inline: 8px;
+  }
+}
+
+@container (max-width: 360px) {
+  .controls {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+
+  .swatches {
+    gap: 4px;
+  }
+
+  .swatches button {
+    gap: 4px;
   }
 }

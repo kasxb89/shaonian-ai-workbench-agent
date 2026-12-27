@@ -132,6 +132,7 @@ function PanelMoreMenu({ wide, label, entries, onOpen, onPinnedChange, trackEntr
  */
 export function SidebarRoot({
   collapsed,
+  horizontal,
   width,
   drawer,
   animating,
@@ -320,6 +321,18 @@ export function SidebarRoot({
       <span className={css.scrollFade} aria-hidden="true" />
     </div>
   )
+
+  if (horizontal && workbench) {
+    return (
+      <div ref={column} className={clsx(css.root, css.horizontal)} data-workbench-sidebar="">
+        {renderSlot('sidebar.workbench', { wide, closeDrawer: () => {} }, { children: browser })}
+        <div className={css.headerTools}>
+          {renderSlot('sidebar.footer.action', { wide: false })}
+          {renderSlot('sidebar.settings', { wide: false })}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div
