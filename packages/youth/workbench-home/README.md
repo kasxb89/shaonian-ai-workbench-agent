@@ -61,6 +61,8 @@ Open **Studio** in the top bar, or choose **Edit in studio** on a project card. 
 
 **AI assets** opens the asset maker. Type an idea and choose **Create assets**, or choose **Speak to create** and confirm before speaking. The final transcript starts generation automatically. The [generation service](../studio-generation/README.md) asks the selected model for original vector drawings, motion coordinates and short sound instructions. The browser renders portable images, a path and a WAV effect. Generated assets are saved automatically in **My collection** for this workspace. Open it again in the same browser after refreshing. Redoing an item keeps the earlier version. The collection holds 24 items. If it fills up, the studio lists the unsaved items. Before refreshing, make space and choose **Retry save** in **AI maker** without generating the assets again. **Use all in project** applies the set as one undoable step. Save the project to keep the changes. Custom Canvas games may need an adapter for their own backgrounds and controls.
 
+Examples run locally. Chat drafts can contain workspace paths and wait for the student to send them. Generating or redoing assets sends the brief and format instructions directly to the selected model and can incur charges. The Host logs the request in the session. It excludes conversation history, workspace files and microphone audio. Keep personal data out of the brief.
+
 You can also draw, use photos, trace paths and record short sounds. Microphone input and speech recognition require browser support and permission. Speech recognition may use the browser provider’s service. Reusable assets and buddy preferences stay in this browser under the workspace. Saving embeds applied assets into the work. Anyone who opens a published work can see or hear them.
 
 **Buddy** suggests the next step and can read it aloud. **Detective** runs four scripted players in the isolated preview and counts interactions, responses and errors. Ask for a hint, work through a change or try a fix. **Ask AI** prepares a draft for review before sending. **Project atlas** gives each saved project a planet. Drag the sky, zoom or choose a planet to see its preview. The browser remembers the chosen style per workspace and project. **List** searches all pages by title. **Slideshow** enlarges the previews. Use the arrow keys, or start an eight-second slide timer. Escape returns to the map. When interactive previews are enabled, the images refresh as files change. Click **Mix projects** and select two supported local projects across pages to build a two-stage game. Swap the stages before starting if needed. Save to create a local project or confirm an update. Publishing is a separate action.
@@ -86,7 +88,7 @@ The workbench calls `ctx.layout.mountTopNavigation()` and registers `sidebar.wor
 <a id="model-experience"></a>
 ## Model Experience
 
-Examples run locally. Chat drafts can contain workspace paths and wait for the student to send them. Generating or redoing assets sends the brief and format instructions directly to the selected model and can incur charges. The Host logs the request in the session. It excludes conversation history, workspace files and microphone audio. Keep personal data out of the brief.
+None, as this client prepares drafts for student review and delegates model requests to the selected chat preset or the studio generation service.
 
 #### KV Cache effect
 

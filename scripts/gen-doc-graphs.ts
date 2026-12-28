@@ -574,6 +574,14 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Serves stat, paged text, byte windows, directory listings, and the change feed for files inside a Session\'s workspace root, confined by lstat, containment, and a stat re-check.',
   },
   {
+    key: 'studioGeneration',
+    pkg: 'studio-generation',
+    title: 'Youth AI Workbench asset generation',
+    mode: 'service',
+    consumers: ['workbench-home'],
+    note: 'Requests drawings, motion paths and sound parameters from the selected model and validates each asset before returning it to the studio.',
+  },
+  {
     key: 'workbenchWorks',
     pkg: 'workbench-works',
     title: 'Youth AI Workbench projects',

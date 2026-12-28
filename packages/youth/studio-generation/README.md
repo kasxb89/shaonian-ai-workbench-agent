@@ -50,7 +50,7 @@ The conversation history is unchanged. Auxiliary request caching depends on the 
 
 <a id="known-limitations-and-deferred-work"></a>
 
-A text model designs vector shapes, motion points and synthesis parameters. Quality depends on its ability to follow the format. The Host rejects incomplete streams and omits malformed assets without automatic retries. Local checks catch some sensitive material and contact details, but cannot guarantee appropriate output. Review the preview before sharing a project.
+- A text model designs vector shapes, motion points and synthesis parameters. Quality depends on its ability to follow the format. The Host rejects incomplete streams and omits malformed assets without automatic retries. Local checks catch some sensitive material and contact details, but cannot guarantee appropriate output. Review the preview before sharing a project.
 
 <a id="dev-note"></a>
 ### Dev Note

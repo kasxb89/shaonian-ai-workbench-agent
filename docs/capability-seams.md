@@ -180,8 +180,10 @@ flowchart LR
   svc_settingsController["ctx.settingsController<br/>Host settings-surface Remote controller"]
   svc_workspaceFiles["ctx.workspaceFiles<br/>Host workspace file Remote service"]
   pkg_workbench_works["workbench-works"]
-  svc_workbenchWorks["ctx.workbenchWorks<br/>Youth AI Workbench projects"]
+  pkg_studio_generation["studio-generation"]
+  svc_studioGeneration["ctx.studioGeneration<br/>Youth AI Workbench asset generation"]
   pkg_workbench_home["workbench-home"]
+  svc_workbenchWorks["ctx.workbenchWorks<br/>Youth AI Workbench projects"]
   svc_workspaceChanges["ctx.workspaceChanges<br/>Host per-turn changed-file summaries"]
   svc_terminalController["ctx.terminalController<br/>Session interactive terminal Remote controller"]
   pkg_api_workspace_controller["api-workspace-controller"]
@@ -569,6 +571,7 @@ flowchart LR
   pkg_storage_domain --> svc_storageDomain
   pkg_storage_json --> svc_storage
   pkg_storage_sqlite --> svc_storage
+  pkg_studio_generation --> svc_studioGeneration
   pkg_subagent --> svc_subagents
   pkg_subagent_acp --> svc_subagents
   pkg_subagent_claude_code --> svc_subagents
@@ -754,6 +757,7 @@ flowchart LR
   svc_ssh --> pkg_subprocess_ssh
   svc_storage --> pkg_storage_domain
   svc_storageDomain --> pkg_workspace
+  svc_studioGeneration --> pkg_workbench_home
   svc_subagentModelSelection --> pkg_tool_subagent
   svc_subagents --> pkg_tool_subagent
   svc_subagents --> pkg_tool_subagent_control
@@ -883,6 +887,7 @@ flowchart LR
 | `ctx.modelController` | `service` | [`api-settings-controller`](../packages/api/settings-controller) | - | - | - | Lists available models and initializes the account model selection. |
 | `ctx.settingsController` | `core` | [`api-settings-controller`](../packages/api/settings-controller) | - | - | - | Projects the user-settings seam onto the generated Remote namespace: the read is always redacted and every refusal is classified here, not on the seam Definition. |
 | `ctx.workspaceFiles` | `core` | [`api-workspace-files`](../packages/api/workspace-files) | - | [`workbench-works`](../packages/youth/workbench-works) | - | Serves stat, paged text, byte windows, directory listings, and the change feed for files inside a Session's workspace root, confined by lstat, containment, and a stat re-check. |
+| `ctx.studioGeneration` | `service` | [`studio-generation`](../packages/youth/studio-generation) | - | [`workbench-home`](../packages/youth/workbench-home) | - | Requests drawings, motion paths and sound parameters from the selected model and validates each asset before returning it to the studio. |
 | `ctx.workbenchWorks` | `service` | [`workbench-works`](../packages/youth/workbench-works) | - | [`workbench-home`](../packages/youth/workbench-home) | - | Manages local projects and starter examples in the session workspace. Publishes and withdraws static copies through a configured server. |
 | `ctx.workspaceChanges` | `core` | [`workspace-changes`](../packages/deliverables/workspace-changes) | - | - | - | Serves the summary each workspace/changes event announced and each listed file's turn-start and turn-end comparison, by Session and event sequence, until that Session is disposed; the log carries only the turn. |
 | `ctx.terminalController` | `core` | [`api-terminal-controller`](../packages/api/terminal-controller) | - | - | - | Owns user terminal processes, default shell resolution and bounded screen recovery through the subprocess provider and typed Remote transport. |

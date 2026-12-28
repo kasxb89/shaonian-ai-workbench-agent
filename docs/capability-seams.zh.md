@@ -182,8 +182,10 @@ flowchart LR
   svc_settingsController["ctx.settingsController<br/>Host settings-surface Remote controller"]
   svc_workspaceFiles["ctx.workspaceFiles<br/>Host workspace file Remote service"]
   pkg_workbench_works["workbench-works"]
-  svc_workbenchWorks["ctx.workbenchWorks<br/>Youth AI Workbench projects"]
+  pkg_studio_generation["studio-generation"]
+  svc_studioGeneration["ctx.studioGeneration<br/>Youth AI Workbench asset generation"]
   pkg_workbench_home["workbench-home"]
+  svc_workbenchWorks["ctx.workbenchWorks<br/>Youth AI Workbench projects"]
   svc_workspaceChanges["ctx.workspaceChanges<br/>Host per-turn changed-file summaries"]
   svc_terminalController["ctx.terminalController<br/>Session interactive terminal Remote controller"]
   pkg_api_workspace_controller["api-workspace-controller"]
@@ -571,6 +573,7 @@ flowchart LR
   pkg_storage_domain --> svc_storageDomain
   pkg_storage_json --> svc_storage
   pkg_storage_sqlite --> svc_storage
+  pkg_studio_generation --> svc_studioGeneration
   pkg_subagent --> svc_subagents
   pkg_subagent_acp --> svc_subagents
   pkg_subagent_claude_code --> svc_subagents
@@ -756,6 +759,7 @@ flowchart LR
   svc_ssh --> pkg_subprocess_ssh
   svc_storage --> pkg_storage_domain
   svc_storageDomain --> pkg_workspace
+  svc_studioGeneration --> pkg_workbench_home
   svc_subagentModelSelection --> pkg_tool_subagent
   svc_subagents --> pkg_tool_subagent
   svc_subagents --> pkg_tool_subagent_control
@@ -885,6 +889,7 @@ flowchart LR
 | `ctx.modelController` | `service` | [`api-settings-controller`](../packages/api/settings-controller) | - | - | - | 列出可用模型，并在登录后初始化账号默认模型。 |
 | `ctx.settingsController` | `core` | [`api-settings-controller`](../packages/api/settings-controller) | - | - | - | 把用户设置 seam 投影到生成的 Remote namespace：读取一律脱敏，所有拒绝在这里分类，而不在 seam Definition 上。 |
 | `ctx.workspaceFiles` | `core` | [`api-workspace-files`](../packages/api/workspace-files) | - | [`workbench-works`](../packages/youth/workbench-works) | - | 为会话工作区根内的文件提供 stat、分页文本、字节窗口、目录列举与变更流，经 lstat、包含关系与 stat 重检限定。 |
+| `ctx.studioGeneration` | `service` | [`studio-generation`](../packages/youth/studio-generation) | - | [`workbench-home`](../packages/youth/workbench-home) | - | 请求所选模型生成图形、动作路径和音效参数，逐项校验素材后返回创意工坊。 |
 | `ctx.workbenchWorks` | `service` | [`workbench-works`](../packages/youth/workbench-works) | - | [`workbench-home`](../packages/youth/workbench-home) | - | 管理会话工作区中的本地作品和示例模板。通过已配置的服务器发布作品的静态副本或撤销发布。 |
 | `ctx.workspaceChanges` | `core` | [`workspace-changes`](../packages/deliverables/workspace-changes) | - | - | - | Serves the summary each workspace/changes event announced and each listed file's turn-start and turn-end comparison, by Session and event sequence, until that Session is disposed; the log carries only the turn. |
 | `ctx.terminalController` | `core` | [`api-terminal-controller`](../packages/api/terminal-controller) | - | - | - | 通过子进程提供方与类型化 Remote 传输管理用户终端进程、解析默认 shell，并恢复有界终端屏幕。 |
