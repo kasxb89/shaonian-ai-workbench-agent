@@ -9,7 +9,7 @@ export type WorksFailure = 'invalid-name' | 'name-taken' | 'not-found' | 'failed
 
 /** One gallery card: a listed work with its loaded cover and favorite flag. */
 export interface WorkCard extends WorkbenchWorkEntry {
-  /** Object URL of the work cover image while the card is live. */
+  /** Optional fallback image. The store releases its URL when it replaces this list. */
   readonly coverUrl?: string
   /** Whether the student starred this work. */
   readonly favorite: boolean
@@ -19,6 +19,10 @@ export interface WorkCard extends WorkbenchWorkEntry {
 export interface WorksState {
   readonly phase: 'idle' | 'loading' | 'ready' | 'error'
   readonly sessionId?: SessionId | undefined
+  /** Keep this device's material library separate for each workspace. */
+  readonly workspaceRoot?: string
+  /** New value on each successful reload, including edits to nested assets. */
+  readonly revision?: number
   readonly works: readonly WorkCard[]
   /** Folder whose rename or removal is in flight. */
   readonly busyFolder?: string | undefined
@@ -29,8 +33,8 @@ export interface WorksRemote {
   list: (sessionId: SessionId) => Promise<RemoteResult<WorksList>>
   rename: (sessionId: SessionId, folder: string, name: string) => Promise<RemoteResult<WorkbenchWorkEntry>>
   remove: (sessionId: SessionId, folder: string) => Promise<RemoteResult<void>>
-  /** Read one cover image; resolves undefined when the bytes are unavailable. */
-  readCover: (sessionId: SessionId, path: string) => Promise<Uint8Array<ArrayBuffer> | undefined>
+  /** Read one work-relative cover image. Missing bytes leave the card without a fallback. */
+  readCover: (sessionId: SessionId, folder: string, path: string) => Promise<Uint8Array<ArrayBuffer> | undefined>
 }
 
 /** Options for {@link WorksStore}. */
@@ -81,10 +85,10 @@ export class WorksStore {
   private readonly storage: Pick<Storage, 'getItem' | 'setItem'> | undefined
   private readonly createObjectUrl: (data: Uint8Array<ArrayBuffer>, type: string) => string
   private readonly revokeObjectUrl: (url: string) => void
-  private readonly covers = new Map<string, string>()
+  private pending: WorkCard[] | undefined
   private favorites: Set<string>
   private sessionId: SessionId | undefined
-  private request = 0
+  private revision = 0
   private disposed = false
 
   /** @param options - Remote calls and browser storage hooks. */
@@ -106,7 +110,8 @@ export class WorksStore {
   setSession(sessionId: SessionId | undefined): void {
     if (this.disposed || sessionId === this.sessionId) return
     this.sessionId = sessionId
-    this.clearCovers()
+    this.cancelRefresh()
+    this.releaseCovers(this.store.getSnapshot().works)
     if (sessionId === undefined) {
       this.store.set({ phase: 'idle', works: [] })
       return
@@ -115,26 +120,41 @@ export class WorksStore {
     void this.refresh()
   }
 
-  /** Reload the list and its covers from the Host. */
+  /** Keep the current cards visible until the newest refresh replaces them. */
   async refresh(): Promise<void> {
     const sessionId = this.sessionId
     if (this.disposed || sessionId === undefined) return
-    const seq = ++this.request
+    this.cancelRefresh()
+    const cards: WorkCard[] = []
+    this.pending = cards
     const before = this.store.getSnapshot()
     this.store.set({ ...before, phase: 'loading', sessionId })
-    const result = await this.remote.list(sessionId)
-    if (this.isDisposed() || seq !== this.request) return
-    if (!result.ok) {
-      this.store.set({ phase: 'error', sessionId, works: [] })
+    const result = await this.remote.list(sessionId).catch(() => null)
+    if (this.pending !== cards) return
+    if (!result?.ok) {
+      this.pending = undefined
+      this.releaseCovers(before.works)
+      this.store.set({ ...before, phase: 'error', sessionId, works: [] })
       return
     }
-    const cards: WorkCard[] = []
     for (const entry of result.value.works) {
-      const coverUrl = await this.loadCover(sessionId, entry)
-      if (this.isDisposed() || seq !== this.request) return
+      let coverUrl: string | undefined
+      if (entry.coverPath !== undefined) {
+        const path = entry.coverPath.slice(Math.max(entry.coverPath.lastIndexOf('/'), entry.coverPath.lastIndexOf('\\')) + 1)
+        try {
+          const data = await this.remote.readCover(sessionId, entry.folder, path)
+          if (this.pending !== cards) return
+          if (data !== undefined) coverUrl = this.createObjectUrl(data, coverType(path))
+        } catch (_coverUnavailable) {
+          // A missing fallback image does not prevent the work itself from opening.
+          if (this.pending !== cards) return
+        }
+      }
       cards.push({ ...entry, favorite: this.favorites.has(entry.folder), ...(coverUrl === undefined ? {} : { coverUrl }) })
     }
-    this.store.set({ phase: 'ready', sessionId, works: cards })
+    this.pending = undefined
+    this.releaseCovers(before.works)
+    this.store.set({ phase: 'ready', sessionId, workspaceRoot: result.value.root, works: cards, revision: ++this.revision })
   }
 
   /**
@@ -207,24 +227,21 @@ export class WorksStore {
 
   /** Stop accepting results and release cover object URLs. */
   dispose(): void {
+    if (this.disposed) return
     this.disposed = true
-    this.clearCovers()
+    this.cancelRefresh()
+    this.releaseCovers(this.store.getSnapshot().works)
   }
 
-  private async loadCover(sessionId: SessionId, entry: WorkbenchWorkEntry): Promise<string | undefined> {
-    if (entry.coverPath === undefined) return undefined
-    const cached = this.covers.get(entry.coverPath)
-    if (cached !== undefined) return cached
-    const data = await this.remote.readCover(sessionId, entry.coverPath)
-    if (data === undefined) return undefined
-    const url = this.createObjectUrl(data, coverType(entry.coverPath))
-    this.covers.set(entry.coverPath, url)
-    return url
+  private cancelRefresh(): void {
+    if (this.pending !== undefined) this.releaseCovers(this.pending)
+    this.pending = undefined
   }
 
-  private clearCovers(): void {
-    for (const url of this.covers.values()) this.revokeObjectUrl(url)
-    this.covers.clear()
+  private releaseCovers(works: readonly WorkCard[]): void {
+    for (const work of works) {
+      if (work.coverUrl !== undefined) this.revokeObjectUrl(work.coverUrl)
+    }
   }
 
   private readFavorites(): Set<string> {

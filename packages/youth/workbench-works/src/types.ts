@@ -1,4 +1,4 @@
-/** JSON-safe inputs and results of the workbench works gallery Remote namespace. */
+/** Inputs and results of the workbench works gallery Remote namespace. */
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-typert-protocol'
 
@@ -16,6 +16,10 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     'workbench-works/unknown-example': { readonly example: string }
     /** The Host filesystem refused a works gallery operation. */
     'workbench-works/io-failed': { readonly operation: string }
+    /** A local preview file was unavailable or excluded. */
+    'workbench-works/preview-failed': { readonly reason: 'unsafe' | 'too-large' | 'missing' | 'failed' }
+    /** A work was modified elsewhere or its proposed contents could not be saved. */
+    'workbench-works/studio-failed': { readonly reason: 'conflict' | 'invalid' | 'failed' }
     /** A snapshot, deployment or withdrawal could not be completed. */
     'workbench-works/publish-failed': { readonly reason: PublicationFailure }
   }
@@ -54,7 +58,7 @@ export interface WorkbenchWorkEntry {
   readonly title: string
   /** Absolute path of the entry HTML page. */
   readonly entryPath: string
-  /** Absolute path of the first cover image, when the folder holds one. */
+  /** Absolute path of an explicitly named fallback cover, when present. */
   readonly coverPath?: string
   /** Latest modification time of the folder and its entry page, in epoch milliseconds. */
   readonly updatedAt: number
@@ -65,6 +69,29 @@ export interface WorkbenchWorkEntry {
 /** Input of `workbenchWorks.list`. */
 export interface WorksListRequest {
   readonly sessionId: SessionId
+}
+
+/** Read one local gallery asset without publishing the work. */
+export interface WorkPreviewRequest {
+  readonly sessionId: SessionId
+  /** Direct child of the workspace's works directory. */
+  readonly folder: string
+  /** Decoded, slash-separated path relative to the work's index.html. */
+  readonly path: string
+}
+
+/** Native bytes of a preview file, up to 2 MiB. */
+export interface WorkPreviewFile {
+  readonly data: Uint8Array
+}
+
+/** Create a new work or update the same entry the child opened in the editor. */
+export interface WorkStudioRequest {
+  readonly sessionId: SessionId
+  readonly folder: string
+  readonly html: string
+  /** Exact original content. Omission only permits creating a new folder. */
+  readonly original?: string
 }
 
 /** Result of `workbenchWorks.list`. */

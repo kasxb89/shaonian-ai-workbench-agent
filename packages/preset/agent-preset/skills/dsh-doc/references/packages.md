@@ -618,5 +618,6 @@ Every package below exports a Cordis plugin that a bundle patch can name in a Lo
 
 | Package | Config | Description |
 |---|---|---|
+| `@deepseek-ai/dsh-studio-generation` | yes | Session-scoped generation of original Youth Workbench characters, scenes, motion paths and sound effects |
 | `@deepseek-ai/dsh-workbench-home` | no | Youth AI workbench with interactive examples, guided drafts and workspace navigation |
 | `@deepseek-ai/dsh-workbench-works` | yes | Host works gallery service for the Youth AI Workbench: lists works, imports editable starter examples, renames and removes works |

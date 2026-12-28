@@ -24,7 +24,7 @@ function card(folder: string, extra: Partial<WorkCard> = {}): WorkCard {
   }
 }
 
-function mount(state: WorksState) {
+function mount(state: WorksState, preview: Pick<WorksGalleryProps, 'readPreviewFile' | 'watchWork'> = {}) {
   const actions = {
     refresh: vi.fn(),
     run: vi.fn(),
@@ -37,13 +37,35 @@ function mount(state: WorksState) {
     onChooseWorkspace: vi.fn(),
   }
   const gallery = (snapshot: WorksState) => (
-    <WorksGallery t={t} useWorks={select => select(snapshot)} {...actions} />
+    <WorksGallery t={t} useWorks={select => select(snapshot)} {...actions} {...preview} />
   )
   const view = render(gallery(state))
   return { ...actions, update: (snapshot: WorksState) => { view.rerender(gallery(snapshot)) } }
 }
 
 const button = (name: string) => screen.getByRole('button', { name })
+
+it('regenerates the same tile on a manual refresh, but leaves it active when starred', async () => {
+  const work = card('alpha')
+  const readPreviewFile = vi.fn().mockResolvedValue(new TextEncoder().encode('<body>game</body>'))
+  const state: WorksState = { phase: 'ready', sessionId: 'student' as never, works: [work], revision: 1 }
+  const actions = mount(state, { readPreviewFile })
+  await waitFor(() => { expect(document.querySelector('iframe')).not.toBeNull() })
+  const original = document.querySelector('iframe')
+  const canvas = document.querySelector('canvas')
+  actions.update({ ...state, works: [{ ...work, favorite: true }] })
+  expect(document.querySelector('iframe')).toBe(original)
+  actions.update({ ...state, revision: 2 })
+  await waitFor(() => { expect(readPreviewFile).toHaveBeenCalledTimes(2) })
+  expect(document.querySelector('canvas')).toBe(canvas)
+  expect(original?.isConnected).toBe(false)
+  expect(actions.run).not.toHaveBeenCalled()
+  expect(actions.publish).not.toHaveBeenCalled()
+  fireEvent.click(button('运行作品 alpha'))
+  expect(actions.run).toHaveBeenCalledWith(work)
+  actions.update({ phase: 'idle', works: [] })
+  expect(document.querySelector('iframe')).toBeNull()
+})
 
 it('renders work cards with covers and runs, continues or stars a work', () => {
   const alpha = card('alpha', { title: '月球冒险', coverUrl: 'blob:cover', favorite: true })

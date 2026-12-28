@@ -5,12 +5,15 @@ import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type {} from '@deepseek-ai/dsh-api-session-controller/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-conversation/client'
+import type {} from '@deepseek-ai/dsh-client-ui-file-actions/client'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
+import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar/client'
 import type {} from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
+import studioGenerationRemote from '@deepseek-ai/dsh-studio-generation/remote'
 import { fileAddressFor } from '@deepseek-ai/dsh-util-workspace-path'
 import type {} from '@deepseek-ai/dsh-workbench-works/remote'
 import workbenchWorksRemote from '@deepseek-ai/dsh-workbench-works/remote'
@@ -28,11 +31,13 @@ import {
 } from './WorkbenchBrand.tsx'
 import { WORKBENCH_DIRECTIONS, type Direction, type Example } from './directions.ts'
 import { WorksStore, type WorkCard } from './works-store.ts'
+import type { ReadPreviewFile, WatchWork } from './work-thumbnail.ts'
 import { PublicationStore } from './publication-store.ts'
 
-/** Services used by workbench navigation, preset selection and draft initialization. */
+/** Services used for navigation, creation, publication and certificate export. */
 export const inject = [
-  'slots', 'locale', 'layout', 'conversation', 'sessions', 'uiWorkspace', 'remote', 'remote:agentPresets', 'sidebarRight',
+  'slots', 'locale', 'layout', 'conversation', 'sessions', 'uiWorkspace', 'remote', 'remote:agentPresets',
+  'sidebarRight', 'fileActions', 'configForms', 'remote:workspaceFiles',
 ]
 
 /**
@@ -42,18 +47,23 @@ export const inject = [
  */
 export async function apply(ctx: ClientContext): Promise<() => Promise<void>> {
   const disposeRemote = await ctx.remote.$mount(workbenchWorksRemote)
-  const ui = ctx.inject(['remote:workbenchWorks'], (scope: ClientContext) => { registerWorkbench(scope) })
+  const disposeStudio = await ctx.remote.$mount(studioGenerationRemote).catch(async (error: unknown) => {
+    await disposeRemote()
+    throw error
+  })
+  const ui = ctx.inject(['remote:workbenchWorks', 'remote:studioGeneration'], (scope: ClientContext) => { registerWorkbench(scope) })
+  const dispose = async () => {
+    await ui.dispose()
+    await disposeStudio()
+    await disposeRemote()
+  }
   try {
     await ui
   } catch (error) {
-    await ui.dispose()
-    await disposeRemote()
+    await dispose()
     throw error
   }
-  return async () => {
-    await ui.dispose()
-    await disposeRemote()
-  }
+  return dispose
 }
 
 /** Register dictionaries, navigation, slots and the stores they share. */
@@ -70,15 +80,37 @@ function registerWorkbench(ctx: ClientContext): void {
   const valid = WORKBENCH_DIRECTIONS.filter(item => Array.isArray(saved) && saved.includes(item.id)).map(item => item.id)
   if (!Array.isArray(saved) || saved.length !== valid.length) favorites.set(valid)
 
+  const readPreviewFile: ReadPreviewFile = async (sessionId, folder, path, signal) => {
+    const result = await ctx.remote.workbenchWorks.previewFile({ sessionId, folder, path }, signal)
+    return result.ok ? result.value.data : undefined
+  }
+  const watchWork: WatchWork = async (sessionId, directory, signal, changed) => {
+    const stream = ctx.remote.$stream({
+      name: 'work preview',
+      open: lifetime => ctx.remote.workspaceFiles.changes(sessionId, directory, lifetime),
+      ended: () => new Error('Work preview watch ended'),
+    })
+    const close = () => { void stream.dispose() }
+    signal.addEventListener('abort', close, { once: true })
+    let ready = false
+    try {
+      for await (const item of stream) {
+        if (signal.aborted) break
+        if (item.value.kind === 'ready') item.accept()
+        if (ready) changed()
+        ready = true
+      }
+    } finally {
+      signal.removeEventListener('abort', close)
+      await stream.dispose()
+    }
+  }
   const worksStore = new WorksStore({
     remote: {
       list: sessionId => ctx.remote.workbenchWorks.list({ sessionId }),
       rename: (sessionId, folder, name) => ctx.remote.workbenchWorks.rename({ sessionId, folder, name }),
       remove: (sessionId, folder) => ctx.remote.workbenchWorks.delete({ sessionId, folder }),
-      readCover: async (sessionId, path) => {
-        const result = await ctx.remote.workspaceFiles.readBytes(sessionId, path, {})
-        return result.ok ? result.value.data : undefined
-      },
+      readCover: (sessionId, folder, path) => readPreviewFile(sessionId, folder, path, new AbortController().signal),
     },
   })
   ctx.effect(() => () => { worksStore.dispose() }, 'workbench: works covers')
@@ -195,13 +227,57 @@ function registerWorkbench(ctx: ClientContext): void {
       onHome,
       onDirections,
       refreshWorks: () => { void worksStore.refresh() },
+      readPreviewFile,
+      generateAssets: async (request, signal) => {
+        if (main()?.id !== request.sessionId) return 'unavailable'
+        const result = await ctx.remote.studioGeneration.generate(request, signal)
+        if (main()?.id !== request.sessionId) return 'unavailable'
+        if (result.ok) return result.value
+        return result.error.code === 'studio-generation/failed' ? result.error.details.reason : 'failed'
+      },
+      saveStudio: async (sessionId, folder, html, original) => {
+        if (main()?.id !== sessionId) return 'failed'
+        const result = await ctx.remote.workbenchWorks.saveStudio({
+          sessionId, folder, html, ...(original === undefined ? {} : { original }),
+        })
+        if (!result.ok) {
+          const error = result.error
+          return error.code === 'workbench-works/studio-failed' ? error.details.reason : 'failed'
+        }
+        if (main()?.id === sessionId) void worksStore.refresh()
+        return { ...result.value, favorite: worksStore.state.getSnapshot().works.some(w => w.folder === folder && w.favorite) }
+      },
+      studioDraft: (session, prompt) => {
+        const current = main()
+        if (!current || current.id !== session || !prompt.trim()) return false
+        ctx.layout.selectPanel(null)
+        directions.set(false)
+        greeting.set(false)
+        if (current.blank && insertDraft(session, prompt)) return true
+        ctx.uiWorkspace.startSession(undefined, { prompt, whenDraftExists: 'append' })
+        return true
+      },
+      watchWork,
       runWork,
       continueWork,
       renameWork: (folder, name) => worksStore.rename(folder, name),
       removeWork: folder => worksStore.remove(folder),
       toggleWorkFavorite: (folder) => { worksStore.toggleFavorite(folder) },
       publicationActions: publications.actions,
-      hooks: { directions, works: worksStore.state, publications: publications.state },
+      saveCertificate: async (blob, name) => {
+        const url = URL.createObjectURL(blob)
+        try {
+          const mode = ctx.fileActions.canSaveAs ? 'saveAs' : 'download'
+          const result = await ctx.fileActions.save({ url, name, mediaType: blob.type }, mode)
+          return result.status
+        } finally {
+          URL.revokeObjectURL(url)
+        }
+      },
+      hooks: {
+        directions, works: worksStore.state, publications: publications.state,
+        interactivePreview: ctx.configForms.developerTools.enabled,
+      },
     }),
   }, WorkbenchNavigation))
   ctx.slots.inject('conversation.hero.frame', () => ctx.slots.register({

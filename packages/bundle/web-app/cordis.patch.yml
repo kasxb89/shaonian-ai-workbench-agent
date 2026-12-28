@@ -434,6 +434,9 @@
     - id: workbench-home
       name: '@deepseek-ai/dsh-workbench-home'
 
+    - id: studio-generation
+      name: '@deepseek-ai/dsh-studio-generation'
+
     # Work files and optional publication service. Credentials stay on the Host.
     - id: workbench-works
       name: '@deepseek-ai/dsh-workbench-works'

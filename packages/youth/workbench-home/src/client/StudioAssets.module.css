@@ -1,0 +1,289 @@
+.assets, .voice {
+  --asset-wash: color-mix(in srgb, var(--wb-blue) 7%, var(--wb-panel));
+  min-width: 0;
+  max-width: 100%;
+  color: var(--wb-ink);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.assets, .assets .stack, .assets .item, .assets ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.assets ul, .assets .item {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.assets .item {
+  border-top: 1px solid var(--wb-line);
+  padding-block-start: 12px;
+}
+
+.assets .row, .assets .check, .voice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.assets .check {
+  min-height: 44px;
+}
+
+.assets .row :is(button, input) {
+  flex: 1 1 auto;
+}
+
+.assets p, .voice p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--wb-muted);
+}
+
+.voice p {
+  flex-basis: 100%;
+}
+
+.assets p.notice {
+  color: var(--wb-blue);
+}
+
+.assets button, .voice button, .assets input:not([type]) {
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--wb-ink);
+  border-radius: 12px;
+  border: 1px solid var(--wb-line);
+  background: var(--wb-panel);
+  padding: 7px 12px;
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.assets button, .voice button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 500;
+  gap: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+  white-space: normal;
+}
+
+.assets :is(button, input):focus-visible, .voice button:focus-visible {
+  outline: 2px solid var(--wb-blue);
+  outline-offset: 2px;
+}
+
+.assets input {
+  accent-color: var(--wb-blue);
+}
+
+.assets input[type='range'] {
+  min-height: 40px;
+  min-width: 64px;
+}
+
+.assets input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+}
+
+.assets button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.assets button.primary, .voice button.primary {
+  color: var(--wb-panel);
+  border-color: var(--wb-blue);
+  background: var(--wb-blue);
+}
+
+.assets .modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.assets .modes button {
+  padding-inline: 2px;
+  font-size: 14px;
+  background: var(--wb-bg);
+  border-color: transparent;
+}
+
+.assets .modes button:last-child {
+  grid-column: 1 / -1;
+}
+
+.assets .modes[data-maker='true'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.assets .modes[data-maker='true'] button:last-child {
+  grid-column: auto;
+}
+
+.assets .maker, .assets .preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.assets .maker > strong {
+  font-size: 18px;
+}
+
+.assets .maker textarea {
+  box-sizing: border-box;
+  width: 100%;
+  resize: vertical;
+  min-height: 90px;
+  border: 1px solid var(--wb-line);
+  border-radius: 14px;
+  background: var(--wb-panel);
+  color: var(--wb-ink);
+  font: inherit;
+  padding: 12px;
+}
+
+.assets .maker textarea:focus {
+  outline: 2px solid var(--wb-blue);
+}
+
+.assets .maker textarea::placeholder {
+  color: var(--wb-muted);
+}
+
+.assets .kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.assets .kinds button, .assets .maker .item button {
+  flex: 1 1 auto;
+  font-size: 14px;
+  padding-inline: 6px;
+}
+
+.assets .kinds button[aria-pressed='true'] {
+  color: var(--wb-blue);
+  background: var(--asset-wash);
+  border-color: var(--wb-blue);
+}
+
+.assets .maker .item img {
+  object-fit: contain;
+  width: 56px;
+  height: 44px;
+  border-radius: 8px;
+}
+
+.assets .maker .item span {
+  color: var(--wb-muted);
+}
+
+.assets .preview > svg {
+  width: 100%;
+  border-radius: 14px;
+  background: var(--wb-bg);
+}
+
+.assets .modes button[aria-pressed='true'], .assets button.record {
+  color: var(--wb-blue);
+  background: var(--asset-wash);
+  border-color: color-mix(in srgb, var(--wb-blue) 35%, transparent);
+}
+
+.assets .board, .assets .photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  box-sizing: border-box;
+  border-radius: 14px;
+  background-color: var(--wb-panel);
+  background-image: radial-gradient(circle, var(--wb-line) 1px, transparent 1.5px);
+  background-size: 16px 16px;
+  background-position: center;
+  box-shadow: inset 0 0 0 1px var(--wb-line);
+  object-fit: contain;
+}
+
+.assets .board {
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.assets .palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  align-items: center;
+}
+
+.assets .palette button {
+  border: 0;
+  padding: 4px;
+  background: transparent;
+}
+
+.assets .palette span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+.assets .palette button[aria-pressed='true'] span {
+  outline: 2px solid var(--wb-ink);
+  outline-offset: 3px;
+}
+
+.assets .tile {
+  min-height: 68px;
+  justify-content: flex-start;
+  gap: 12px;
+  border-color: transparent;
+  background: var(--wb-bg);
+  cursor: grab;
+  text-align: start;
+}
+
+.assets .tile :is(img, svg) {
+  width: 64px;
+  height: 48px;
+  flex-shrink: 0;
+  object-fit: contain;
+  color: var(--wb-blue);
+}
+
+.assets audio {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (hover: hover) {
+  .assets button:enabled:hover, .voice button:enabled:hover {
+    background: var(--asset-wash);
+    color: var(--wb-blue);
+    border-color: var(--wb-blue);
+  }
+
+  .assets button.primary:enabled:hover, .voice button.primary:enabled:hover {
+    color: var(--wb-panel);
+    background: color-mix(in srgb, var(--wb-blue) 82%, var(--wb-ink));
+  }
+}

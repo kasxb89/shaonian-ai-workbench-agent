@@ -9,8 +9,8 @@
   en: 1387c4505dde2faf
   zh: 48570fa1c13d6910
 /session-persistence-event-catalog/persistence-type-fingerprints:
-  en: cc4a740f5e2a104e
-  zh: f2c5c187fb261b9c
+  en: 256ff80f19ab3f62
+  zh: 8924d58d0909070a
 /session-persistence-event-catalog/event-envelope:
   en: dca22aee6198fb9f
   zh: af68e3e4c44ee5c7
@@ -308,6 +308,12 @@
 /session-persistence-event-catalog/events/web/web-deepseek-search-llm-request-log-only:
   en: 051c010fcb05b2a5
   zh: 2e266adb88992e62
+/session-persistence-event-catalog/events/workbench:
+  en: d6dabf7dca983ca4
+  zh: d6dabf7dca983ca4
+/session-persistence-event-catalog/events/workbench/workbench-studio-llm-request-log-only:
+  en: eb569aff125ce4dd
+  zh: f1e64054091eb8f7
 /session-persistence-event-catalog/events/working-directory:
   en: e8dd0cebbb930eb7
   zh: e8dd0cebbb930eb7
@@ -1005,8 +1011,11 @@
   en: a773058b4f0685f6
   zh: a773058b4f0685f6
 /session-persistence-event-catalog/resolved-persistence-types/webhook:
-  en: e7b2736a2adb5db0
-  zh: e7b2736a2adb5db0
+  en: 16a4a106a55fea23
+  zh: 16a4a106a55fea23
+/session-persistence-event-catalog/resolved-persistence-types/workbench-studio-llm-request:
+  en: c58806002a96dffc
+  zh: c58806002a96dffc
 /session-persistence-event-catalog/resolved-persistence-types/working-directory:
   en: 6aabd13040c9e590
   zh: 6aabd13040c9e590
@@ -1317,8 +1326,11 @@
   en: a12fc307899eaffd
   zh: 121bc59491ed36a2
 /session-persistence-event-catalog/resolved-persistence-types/streamchunk:
-  en: ec1c054313ee282f
-  zh: c8232a8edc8e6475
+  en: 0e204ed9f15f4fb8
+  zh: 52856a5201bd8ba8
+/session-persistence-event-catalog/resolved-persistence-types/studiollmrequesteventdata:
+  en: 3a23b3724c34f60e
+  zh: 86dd2406510e6d76
 /session-persistence-event-catalog/resolved-persistence-types/subagentcatalogevent:
   en: 9173dac8aeb112d6
   zh: d1971306c0794045
@@ -1362,8 +1374,11 @@
   en: b8359255365f116e
   zh: 6c2d1faa16d5db16
 /session-persistence-event-catalog/resolved-persistence-types/textblock:
-  en: 9c8da77584a879d4
-  zh: 95b4ebeb32333ba9
+  en: 63147ce3e40269cd
+  zh: af6f4a4583258294
+/session-persistence-event-catalog/resolved-persistence-types/textblock~2:
+  en: 63a587453b6311a6
+  zh: 2eb2994b15a299b2
 /session-persistence-event-catalog/resolved-persistence-types/todoitem:
   en: 49e97cf5c7f47886
   zh: 6b5cd8e6c001cf40
@@ -1443,8 +1458,8 @@
   en: 399ef28f15cf04c1
   zh: b5a628ec61a2184a
 /session-persistence-event-catalog/resolved-persistence-types/tuple-1-positions~3:
-  en: d4d63e6e0832fd5b
-  zh: 3af90f9fc14f48da
+  en: 1fceacd7cf628179
+  zh: eae2057e5ff7f968
 /session-persistence-event-catalog/resolved-persistence-types/union-2-variants:
   en: f692844b29923b2e
   zh: 72f12bca08d63267
@@ -1569,8 +1584,14 @@
   en: a851f14ffd8b14b9
   zh: c96fe3d7404d724b
 /session-persistence-event-catalog/resolved-persistence-types/compactionid-sourcecommandid-turn:
-  en: 156041252f13acc6
-  zh: 78d7e477eb650c94
+  en: c1b0a81080d09755
+  zh: b1b4ec93a0743805
+/session-persistence-event-catalog/resolved-persistence-types/content-role-user:
+  en: ba2b03844d709e99
+  zh: d3376924a368624f
+/session-persistence-event-catalog/resolved-persistence-types/content-role-user~2:
+  en: 5e28b2a883d0d627
+  zh: 4817fc1417d8480b
 /session-persistence-event-catalog/resolved-persistence-types/contentindex-name-noticeindex-order:
   en: 9a09c926e253e127
   zh: ae6b5205b716c266
@@ -2142,11 +2163,11 @@
   en: 21ec0149377bef3d
   zh: f7e96cce7c55b71b
 /session-persistence-event-catalog/resolved-persistence-types/reason-turn:
-  en: daceb5ad50618260
-  zh: 6918f9111f07524c
+  en: 79a9c662894ad8d0
+  zh: 8a75337e3f1ac485
 /session-persistence-event-catalog/resolved-persistence-types/role-user:
-  en: 93a8266b6dabb361
-  zh: 4f5b34b805934a1c
+  en: 17d3c74911bb42aa
+  zh: df626e3cec87e143
 /session-persistence-event-catalog/resolved-persistence-types/runid-stopreason:
   en: 1521a9581d6875fd
   zh: 979a5a50aab470b6
@@ -2400,8 +2421,11 @@
   en: 99c8837344178a47
   zh: bf746f5678346596
 /session-persistence-event-catalog/resolved-persistence-types/type-web-search-20250305:
-  en: f6a7df9a36ebad4e
-  zh: 22a154b2d6e7c1ff
+  en: b14a8bb0f42a7bb7
+  zh: c6ed81358c3499cc
+/session-persistence-event-catalog/resolved-persistence-types/type-workbench-studio-llm-request:
+  en: c62546cfb1cfdc48
+  zh: 020fb533fc324da5
 /session-persistence-event-catalog/resolved-persistence-types/type-working-directory-change:
   en: 2e6cf09f610e542a
   zh: 216cdcd9d5f16378

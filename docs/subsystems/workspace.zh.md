@@ -408,6 +408,26 @@ Host service backing the generated `ctx.remote.directoryPicker` namespace. The s
 
 Source: [`packages/api/workspace-controller/src/directory-picker.ts`](../../packages/api/workspace-controller/src/directory-picker.ts)
 
+<a id="ctxstudiogeneration--studiogeneration"></a>
+
+### `ctx.studioGeneration` — `StudioGeneration`
+
+Host service backing the studioGeneration Remote namespace.
+
+```ts cordis-catalog
+/**
+ * Generate one complete, validated set without entering the conversation or changing the project.
+ * @param request - Active Session and the child's short description.
+ * @param signal - Caller cancellation.
+ * @returns Requested assets and the responding model id.
+ */
+@Remote({ resources: { session: (request: StudioGenerateRequest) => request.sessionId } }) async generate(request: StudioGenerateRequest, signal: AbortSignal): Promise<StudioGenerateResult>
+```
+
+Types: [StudioGenerateRequest](../../packages/youth/studio-generation/README.zh.md#use-this-package) · [StudioGenerateResult](../../packages/youth/studio-generation/README.zh.md#use-this-package)
+
+Source: [`packages/youth/studio-generation/src/index.ts`](../../packages/youth/studio-generation/src/index.ts)
+
 <a id="ctxterminalcontroller--terminalcontroller"></a>
 
 ### `ctx.terminalController` — `TerminalController`
@@ -545,6 +565,22 @@ Host `workbenchWorks` Remote service.
 
 ```ts cordis-catalog
 /**
+ * Read one static asset for a local preview without contacting the publisher.
+ * @param request - Session, work folder and work-relative asset path.
+ * @param signal - Caller cancellation.
+ * @returns Complete bytes for the entry page, script, stylesheet or image.
+ */
+@Remote({ resources: { session: (request: WorkPreviewRequest) => request.sessionId } }) async previewFile(request: WorkPreviewRequest, signal: AbortSignal): Promise<WorkPreviewFile>
+
+/**
+ * Save one studio page locally without publishing it.
+ * @param request - Session, work folder, edited page and optional previous entry.
+ * @param signal - Caller cancellation.
+ * @returns The committed gallery entry.
+ */
+@Remote({ resources: { session: (request: WorkStudioRequest) => request.sessionId } }) async saveStudio(request: WorkStudioRequest, signal: AbortSignal): Promise<WorkbenchWorkEntry>
+
+/**
  * List the published snapshots for the active workspace, newest first.
  * @param request - Session whose workspace owns the publication list.
  * @param signal - Caller cancellation.
@@ -601,7 +637,7 @@ Host `workbenchWorks` Remote service.
 @Remote({ resources: { session: (request: WorkExampleRequest) => request.sessionId } }) async importExample(request: WorkExampleRequest, signal: AbortSignal): Promise<WorkExampleResult>
 ```
 
-Types: [WorkExampleRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkExampleResult](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkPublication](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkPublishRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkRemoveRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkRenameRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkUnpublishRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkbenchWorkEntry](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorksList](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorksListRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package)
+Types: [WorkExampleRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkExampleResult](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkPreviewFile](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkPreviewRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkPublication](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkPublishRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkRemoveRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkRenameRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkStudioRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkUnpublishRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorkbenchWorkEntry](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorksList](../../packages/youth/workbench-works/README.zh.md#use-this-package) · [WorksListRequest](../../packages/youth/workbench-works/README.zh.md#use-this-package)
 
 Source: [`packages/youth/workbench-works/src/index.ts`](../../packages/youth/workbench-works/src/index.ts)
 

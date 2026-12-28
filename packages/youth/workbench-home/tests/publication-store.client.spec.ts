@@ -20,8 +20,9 @@ function work(id: string, folder: string): WorkPublication {
 
 const map = work('a'.repeat(32), 'map')
 const story = work('b'.repeat(32), 'story')
-const publish = { kind: 'publish', title: map.title, folder: map.folder, updating: false } as const
-const share = { kind: 'share', publication: map } as const
+const certificate = { student: '小禾', title: '星空地图' }
+const publish = { kind: 'publish', title: map.title, folder: map.folder, updating: false, certificate } as const
+const share = { kind: 'share', publication: map, certificate } as const
 const withdraw = { kind: 'unpublish', publication: map } as const
 
 function setup() {
@@ -63,18 +64,36 @@ it('publishes once per confirmation and replaces the same entry on update', asyn
   store.setSession(session)
   expect(snapshot()).toMatchObject({ action: publish, busy: true, items: [story] })
   await writing
-  expect(remote.publish).toHaveBeenCalledWith(session, map.folder)
+  expect(remote.publish.mock.calls).toEqual([[session, map.folder]])
   expect(snapshot()).toMatchObject({ phase: 'ready', items: [map, story], action: share, busy: false })
+  expect(snapshot().items).toEqual([map, story])
   await store.submit()
   expect(remote.publish).toHaveBeenCalledOnce()
   expect(remote.unpublish).not.toHaveBeenCalled()
   actions.dismiss()
+  actions.show({ kind: 'share', publication: map })
+  expect(snapshot().action).toEqual({ kind: 'share', publication: map })
+  actions.dismiss()
   const updated = { ...map, title: 'New map', publishedAt: 2, fileCount: 3 }
   remote.publish.mockResolvedValueOnce(ok(updated))
-  actions.show({ ...publish, updating: true })
+  const revised = { student: '小米', title: '新的星空' }
+  actions.show({ ...publish, updating: true, certificate: revised })
   await store.submit()
-  expect(snapshot()).toMatchObject({ items: [updated, story], action: { kind: 'share', publication: updated } })
+  expect(snapshot()).toMatchObject({ items: [updated, story], action: { kind: 'share', publication: updated, certificate: revised } })
   expect(remote.list).toHaveBeenCalledOnce()
+})
+
+it('does not issue a certificate or repeat the upload when the publication cannot be verified', async () => {
+  const { store, remote, actions, snapshot } = setup()
+  await store.refresh()
+  remote.publish.mockResolvedValueOnce(refused('unverified'))
+  actions.show(publish)
+  await store.submit()
+  expect(snapshot()).toMatchObject({ action: publish, failure: 'unverified', busy: false, items: [story] })
+  await store.submit()
+  expect(remote.publish.mock.calls).toEqual([[session, map.folder]])
+  actions.dismiss()
+  expect(snapshot().action).toBeNull()
 })
 
 it('withdraws only the confirmed publication and closes the dialog', async () => {
@@ -186,4 +205,14 @@ it('keeps the previous entry and blocks repeat withdrawal when the server outcom
   actions.dismiss()
   await store.refresh()
   expect(snapshot()).toMatchObject({ action: null, failure: null, items: [story], phase: 'ready' })
+})
+
+it('publishes directly from the information card once and keeps the student name local', async () => {
+  const { store, remote, actions, snapshot } = setup()
+  await store.refresh()
+  actions.publish(publish)
+  actions.publish(publish)
+  expect(snapshot().busy).toBe(true)
+  expect(remote.publish.mock.calls).toEqual([[session, map.folder]])
+  await vi.waitFor(() => { expect(snapshot().action).toEqual(share) })
 })

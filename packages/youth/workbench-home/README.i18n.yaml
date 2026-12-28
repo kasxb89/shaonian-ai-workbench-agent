@@ -9,8 +9,8 @@
   en: 30fe73d4ceeb322a
   zh: 6c03f6446b587d0a
 /deepseek-ai-dsh-workbench-home/summary:
-  en: 02b61d5923c677cd
-  zh: 2425fdecddeeff04
+  en: f9b5486b07121cba
+  zh: b57f90ed1e6975a1
 /deepseek-ai-dsh-workbench-home/table-of-contents:
   en: 4e53164159b5ce41
   zh: 89582dc0294d0776
@@ -27,20 +27,23 @@
   en: ac21e370bf6a6e0b
   zh: fba8c9974ad65fcf
 /deepseek-ai-dsh-workbench-home/use-this-package/work-with-saved-projects:
-  en: 3da0d15a0eee1eda
-  zh: 82b3c81d7303317a
+  en: f77a29b95a8f1c1d
+  zh: cad9224b7664e4c6
+/deepseek-ai-dsh-workbench-home/use-this-package/create-in-studio:
+  en: b62fee1f722ca013
+  zh: 68c25d37776d12e0
 /deepseek-ai-dsh-workbench-home/use-this-package/share-a-project:
-  en: f04130ba0e84fba5
-  zh: c102d5967949df6b
+  en: 20c0e2e7688b267f
+  zh: 37592cc86d43574a
 /deepseek-ai-dsh-workbench-home/use-this-package/occupied-slots:
   en: 251945c1741e8928
   zh: 933e3a7935a34f4c
 /deepseek-ai-dsh-workbench-home/model-experience:
-  en: f95391efd69068a5
-  zh: b3fa8705571d34d2
+  en: bdb0d359408a552e
+  zh: 555ad2d114296827
 /deepseek-ai-dsh-workbench-home/model-experience/kv-cache-effect:
-  en: 8c5e306e86cf3b3c
-  zh: 672f3e82d586721e
+  en: 5d7cb5bda2937e50
+  zh: 13f128d2962f22d3
 /deepseek-ai-dsh-workbench-home/known-limitations-and-deferred-work:
   en: 8dab5b1186ea3f85
   zh: a895511ff2eb8a69

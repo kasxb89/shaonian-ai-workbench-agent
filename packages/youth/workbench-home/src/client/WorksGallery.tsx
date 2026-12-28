@@ -1,5 +1,5 @@
 /** Workspace album with project previews, favorites and file actions. */
-import { useCallback, useState, type SyntheticEvent } from 'react'
+import { useCallback, useMemo, useState, type SyntheticEvent } from 'react'
 import {
   IconEditOutlineRegular, IconFolderOpenOutlineRegular, IconRefreshOutlineRegular, IconTrashOutlineRegular,
   IconTriangleRightFillRegular, IconWarningOutlineRegular, Modal, TextShimmer, Tooltip,
@@ -7,7 +7,9 @@ import {
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import type { InjectFace, PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { Star } from './ActivityGallery.tsx'
+import { WorkCover, type WorkCoverProps } from './WorkCover.tsx'
 import type { WorkCard, WorksFailure, WorksState } from './works-store.ts'
+import { createThumbnailQueue, type ReadPreviewFile, type WatchWork } from './work-thumbnail.ts'
 import css from './WorksGallery.module.css'
 
 /** Entry-injected state and actions of the works gallery. */
@@ -26,11 +28,14 @@ export interface WorksGalleryInjected {
 /** Gallery controls, including the workspace picker when hosted by the projects view. */
 export type WorksGalleryProps = PropsLocale<'workbench'> & InjectFace<WorksGalleryInjected> & {
   onChooseWorkspace?: () => void
+  readPreviewFile?: ReadPreviewFile | undefined
+  watchWork?: WatchWork
+  openStudio?: ((work: WorkCard) => void) | undefined
 }
 
 type Action = 'rename' | 'remove'
-type TileProps = Pick<WorksGalleryProps, 't' | 'run' | 'publish' | 'continueWork' | 'rename' | 'remove' | 'toggleFavorite'> & {
-  work: WorkCard
+type TileProps = WorkCoverProps & Pick<WorksGalleryProps, 'run' | 'publish' | 'continueWork' | 'rename' | 'remove' | 'toggleFavorite'> & {
+  openStudio: WorksGalleryProps['openStudio']
   busy: boolean
 }
 type DialogProps = Pick<TileProps, 't' | 'work' | 'busy' | 'rename' | 'remove'> & {
@@ -100,10 +105,11 @@ function WorkDialog({ t, work, busy, rename, remove, action, dismiss }: DialogPr
   )
 }
 
-function WorkTile({ work, busy, run, publish, continueWork, rename, remove, toggleFavorite, t }: TileProps) {
+function WorkTile({
+  work, busy, thumbnail, revision, run, publish, continueWork, rename, remove, toggleFavorite, t, openStudio,
+}: TileProps) {
   const [action, setAction] = useState<Action | null>(null)
   const dismiss = useCallback(() => { setAction(null) }, [])
-  const [failedUrl, setFailedUrl] = useState<string>()
   const title = work.title
   const starLabel = t(work.favorite ? 'works.unstar' : 'works.star', { title })
   const editLabel = t('works.renameAria', { title })
@@ -112,11 +118,7 @@ function WorkTile({ work, busy, run, publish, continueWork, rename, remove, togg
     <article className={css.tile} aria-label={title}>
       <div className={css.preview}>
         <button type="button" className={css.cover} onClick={() => { run(work) }} aria-label={t('works.runAria', { title })} disabled={busy}>
-          {work.coverUrl !== undefined && work.coverUrl !== failedUrl ? (
-            <img src={work.coverUrl} alt="" loading="lazy" onError={() => { setFailedUrl(work.coverUrl) }} />
-          ) : (
-            <span aria-hidden="true">{Array.from(title)[0]}</span>
-          )}
+          <WorkCover t={t} work={work} revision={revision} thumbnail={thumbnail} />
         </button>
         <Tooltip label={starLabel} side="bottom" portal>
           <button
@@ -153,6 +155,8 @@ function WorkTile({ work, busy, run, publish, continueWork, rename, remove, togg
         <button type="button" className={css.continue} disabled={busy} onClick={() => { continueWork(work) }}>
           {t('works.continue')}
         </button>
+        {openStudio && <button type="button" className={css.continue} disabled={busy} aria-label={t('studio.edit', { title })}
+          onClick={() => { openStudio(work) }}>{t('studio.title')}</button>}
         <button type="button" className={css.primary} aria-label={t('publication.publishAria', { title })}
           disabled={busy} onClick={() => { publish(work) }}>
           {t('publication.publish')}
@@ -184,9 +188,13 @@ export function WorksGallery({ useWorks, ...props }: WorksGalleryProps) {
 }
 
 function Album({
-  state, refresh, run, publish, continueWork, rename, remove, toggleFavorite, openDirections, onChooseWorkspace, t,
+  state, refresh, run, publish, continueWork, rename, remove, toggleFavorite,
+  openDirections, onChooseWorkspace, readPreviewFile, watchWork, openStudio, t,
 }: Omit<WorksGalleryProps, 'useWorks'> & { state: WorksState }) {
   const [savedOnly, setSavedOnly] = useState(false)
+  const thumbnail = useMemo(() => state.sessionId && readPreviewFile
+    ? createThumbnailQueue(readPreviewFile, state.sessionId, watchWork)
+    : undefined, [state.sessionId, readPreviewFile, watchWork])
   const works = savedOnly ? state.works.filter(work => work.favorite) : state.works
   const busy = state.busyFolder !== undefined || state.phase === 'loading'
   return (
@@ -249,6 +257,9 @@ function Album({
                 key={work.folder}
                 t={t}
                 work={work}
+                thumbnail={thumbnail}
+                openStudio={openStudio}
+                revision={state.revision}
                 busy={busy}
                 run={run}
                 publish={publish}

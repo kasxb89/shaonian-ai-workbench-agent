@@ -53,6 +53,25 @@ test('collects only supported files in the selected work, including nested binar
   expect(mimeForPublishPath('data.json')).toBe('application/json')
 })
 
+test('omits exported certificates and numbered copies without excluding ordinary artwork', async ({ onTestFinished }) => {
+  const work = await fixture()
+  onTestFinished(work.close)
+  await work.seed('index.html', page)
+  for (const path of [
+    '首作纪念证书-《星空地图》.png', '首作纪念证书-《星空地图》 (1).PNG', '证书/首作纪念证书-《星空地图》(2).png',
+    '首作纪念证书-《任务 #1》.png', '首作纪念证书-《星空地图》 2.png', '首作纪念证书-《星空地图》 copy 2.png',
+    '首作纪念证书-《星空地图》 - 副本.png', 'Certificate-of-Creation-My map.png', 'assets/Certificate-of-Creation-My map (12).png',
+  ]) {
+    await work.seed(path, 'private')
+    expect(mimeForPublishPath(path)).toBeUndefined()
+    expect(() => validatePublishFiles([index, asset(path)], limits)).toThrow(PublishFilesError)
+  }
+  const artwork = ['首作纪念证书.png', '首作纪念证书-《星空地图》-背景.png', 'Certificate-Map.png', 'assets/Map (1).png']
+  for (const path of artwork) await work.seed(path, 'picture')
+  const files = await work.collect({ ...limits, maxFiles: artwork.length + 1 })
+  expect(files.map(file => file.path).sort()).toEqual(['index.html', ...artwork].sort())
+})
+
 test('propagates cancellation before touching the filesystem', async () => {
   const stopped = new AbortController()
   stopped.abort()

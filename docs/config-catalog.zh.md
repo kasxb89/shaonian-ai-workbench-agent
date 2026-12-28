@@ -5104,6 +5104,29 @@ export type JournalMode = 'wal' | 'delete' | 'truncate' | 'persist'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-storage-sqlite -->
 
+<!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-studio-generation -->
+<a id="deepseek-aidsh-studio-generation"></a>
+
+## `@deepseek-ai/dsh-studio-generation`
+
+- `inject`: `agents` · `sessions` · `llm`
+- `source`: [`packages/youth/studio-generation/src/index.ts`](../packages/youth/studio-generation/src/index.ts)
+
+```ts config-catalog
+/** Host limits shared across the studio's Remote callers. */
+export interface Config {
+  /** End-to-end deadline including model preparation and the Session checkpoint. */
+  timeoutMs?: number
+  /** Output token cap, also bounded by the adapter's preferred maximum. */
+  maxTokens?: number
+  /** Maximum simultaneous calls across Sessions. Only one runs per Session. */
+  maxConcurrent?: number
+  /** Maximum generation starts in a rolling minute across Sessions. */
+  requestsPerMinute?: number
+}
+```
+<!-- END GENERATED config-catalog:@deepseek-ai/dsh-studio-generation -->
+
 <!-- BEGIN GENERATED config-catalog:@deepseek-ai/dsh-subagent -->
 <a id="deepseek-aidsh-subagent"></a>
 

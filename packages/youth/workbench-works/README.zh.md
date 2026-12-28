@@ -29,11 +29,15 @@ web-app bundle 启用了 `workbench-works` 一行。`ctx.workbenchWorks` 提供 
 
 浏览器客户端调用 `list({ sessionId })`、`rename({ sessionId, folder, name })`、`delete({ sessionId, folder })` 和 `importExample({ sessionId, example })`。
 
-`list` 跳过非文件夹或缺少 `index.html` 的条目，并按最后修改时间从新到旧排序。作品标题取页面首个 `<title>` 元素在前 32 KiB 内解码后的文本，没有时退回文件夹名。封面优先取文件名以 `cover`、`preview`、`screenshot`、`thumb` 或 `thumbnail` 开头的第一张图片，否则按名称取第一张图片；识别的扩展名有 `.png`、`.jpg`、`.jpeg`、`.webp`、`.gif`、`.svg` 和 `.avif`。文件数只统计作品文件夹直接包含的文件。
+`list` 跳过非文件夹或缺少 `index.html` 的条目，并按最后修改时间从新到旧排序。作品标题取页面首个 `<title>` 元素在前 32 KiB 内解码后的文本，没有时退回文件夹名。只有明确命名的图片才能作为备用封面，例如 `cover.png`、`preview-1.jpg` 或 `封面图.webp`。文件数只统计作品文件夹直接包含的文件。
+
+`previewFile({ sessionId, folder, path })` 读取作品的 `index.html`、本地脚本、样式表或图片，供作品列表生成预览。单个文件最大为 2 MiB。主机会排除链接、作品目录以外的路径和未通过静态资源检查的文件。无法读取时返回 `workbench-works/preview-failed`。此操作不会联系发布服务器。
 
 `rename` 会去掉名称首尾空白，只接受 1 到 32 个字符且不能含 `/ \ : * ? " < > |` 或控制字符；与已有作品重名时以 `workbench-works/name-taken` 拒绝，仅改变字母大小写则允许。页面不超过 1 MiB 且含 `<title>` 时，会用转义后的新名称替换第一个标题。`delete` 递归删除作品文件夹。`importExample` 只接受内置示例 id，并保留已存在的 `示例/<example>/index.html`，所以学生对示例副本的修改不会被后续导入覆盖。
 
 会话没有工作区根目录时，各方法以 `workbench-works/no-workspace` 失败。本地操作中，作品文件夹不存在或不是直接子文件夹时为 `workbench-works/not-found`，名称被拒绝时为 `workbench-works/invalid-name`，重名时为 `workbench-works/name-taken`，示例 id 未知时为 `workbench-works/unknown-example`，其他文件系统失败为 `workbench-works/io-failed`，并带失败的操作名。
+
+`saveStudio({ sessionId, folder, html, original? })` 将带工坊标记、最大 2 MiB 的页面写入 `作品/<folder>/index.html`。省略 `original` 时仅可新建文件夹。更新时主机会在文件锁内比对原始内容，拒绝覆盖其他改动，再以原子方式替换入口文件。相邻素材保持不变。重命名工坊页面时同样支持 2 MiB，并同步更新带 `data-studio-title` 的主标题。保存不会触发发布。
 
 ### 发布作品
 

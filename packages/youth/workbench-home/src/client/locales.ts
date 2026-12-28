@@ -6,10 +6,22 @@ import { directionEn, directionZh } from './direction-locale.ts'
 import { experimentEn, experimentZh } from './experiment-locale.ts'
 import { navEn, navZh } from './nav-locale.ts'
 import { publishDialogEn, publishDialogZh } from './publish-dialog-locale.ts'
+import { assetsEn, assetsZh } from './studio-assets-locale.ts'
+import { aiEn, aiZh } from './studio-ai-locale.ts'
+import { ideasEn, ideasZh } from './studio-ideas-locale.ts'
+import { studioEn, studioZh } from './studio-locale.ts'
+import { fusionEn, fusionZh } from './studio-fusion-locale.ts'
+import { controlsEn, controlsZh } from './studio-controls-locale.ts'
 
 /** Simplified Chinese workbench dictionary. */
 export const zh = {
   ...navZh,
+  ...assetsZh,
+  ...aiZh,
+  ...ideasZh,
+  ...studioZh,
+  ...fusionZh,
+  ...controlsZh,
   ...publishDialogZh,
   ...directionZh,
   ...artExamplesZh,
@@ -86,6 +98,7 @@ export const zh = {
   'works.chooseWorkspace': '选择工作区',
   'works.noFavorites': '还没有收藏的作品。点作品封面上的星星就能收藏。',
   'works.loading': '正在整理作品…',
+  'works.previewLoading': '正在生成预览…',
   'works.loadFailed': '暂时无法读取作品列表，请稍后重试。',
   'works.retry': '重试',
   'works.empty': '还没有作品。去「全部方向」挑一个喜欢的方向开始创作吧！',
@@ -144,6 +157,12 @@ export const zh = {
 /** English dictionary, also used when a translation is unavailable. */
 export const en: Record<keyof typeof zh, string> = {
   ...navEn,
+  ...assetsEn,
+  ...aiEn,
+  ...ideasEn,
+  ...studioEn,
+  ...fusionEn,
+  ...controlsEn,
   ...publishDialogEn,
   ...directionEn,
   ...artExamplesEn,
@@ -220,6 +239,7 @@ export const en: Record<keyof typeof zh, string> = {
   'works.chooseWorkspace': 'Choose workspace',
   'works.noFavorites': 'Use the star on a cover to save a work here.',
   'works.loading': 'Loading your works…',
+  'works.previewLoading': 'Creating preview…',
   'works.loadFailed': 'Could not load your works. Please try again.',
   'works.retry': 'Retry',
   'works.empty': 'No works yet. Pick a direction in All activities to start creating!',

@@ -43,10 +43,11 @@
   gap: 12px;
 }
 
-.star {
-  width: 112px;
-  aspect-ratio: 6 / 5;
-  background: url('./assets/paper-star.webp') center / contain no-repeat;
+.empty {
+  margin: 0;
+  text-align: center;
+  color: var(--wb-muted);
+  font-size: 14px;
 }
 
 @container (width < 720px) {

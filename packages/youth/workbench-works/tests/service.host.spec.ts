@@ -1,5 +1,5 @@
 /** The works gallery Host service lists, renames, removes works and imports starter examples under the Session workspace. */
-import { mkdtemp, mkdir, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises'
+import { link, mkdtemp, mkdir, readFile, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
@@ -69,6 +69,92 @@ test('list reports folders with an entry page, their titles, covers and files or
 test('list fails with no-workspace when the Session has no workspace root', async () => {
   const { service } = await fixture({ scope: false })
   await expect(service.list({ sessionId: SESSION }, signal)).rejects.toMatchObject({ code: 'workbench-works/no-workspace' })
+})
+
+test('list selects explicit fallback names and skips artwork and exported certificates', async () => {
+  const { root, service } = await fixture()
+  await seedWork(root, 'game', 'game', {
+    'background.png': 'art', 'coverage.svg': 'report', 'thumbs.jpg': 'art',
+    '首作纪念证书-《星空》.png': 'private', 'Certificate-of-Creation-Stars.png': 'private',
+  })
+  const covers = ['封面.png', '预览图-1.JPG', '截图2.webp', '缩略图.jpg', 'Preview.css.png', 'screenshot-2.png', 'thumbnail.gif']
+  for (const name of covers) await seedWork(root, name, name, { [name]: 'art', 'avatar.png': 'sprite' })
+  const result = await service.list({ sessionId: SESSION }, signal)
+  const chosen = new Map(result.works.map(work => [work.folder, work.coverPath]))
+  expect(chosen.size).toBe(covers.length + 1)
+  expect(chosen.get('game')).toBeUndefined()
+  for (const name of covers) expect(chosen.get(name)).toBe(join(root, '作品', name, name))
+})
+
+test('previewFile returns current bytes of the selected work and accepts files up to 2 MiB', async () => {
+  const { root, service, scopeOf } = await fixture()
+  const work = await seedWork(root, 'alpha', '星空', { 'game.js': 'start()', 'score.mjs': 'export {}', 'style.css': 'body {}' })
+  const read = (path: string) => service.previewFile({ sessionId: SESSION, folder: 'alpha', path }, signal)
+  for (const path of ['index.html', 'game.js', 'score.mjs', 'style.css']) {
+    const { data } = await read(path)
+    expect(data).toBeInstanceOf(Uint8Array)
+    expect(Buffer.from(data)).toEqual(await readFile(join(work, path)))
+  }
+  expect(scopeOf).toHaveBeenCalledWith(SESSION, signal)
+  await writeFile(join(work, 'game.js'), 'again()')
+  expect(new TextDecoder().decode((await read('game.js')).data)).toBe('again()')
+  await mkdir(join(work, '素材'))
+  const image = '素材/星 空.PNG'
+  const limit = 2 * 1024 * 1024
+  await writeFile(join(work, image), Buffer.alloc(limit, 255))
+  const { data } = await read(image)
+  expect(data.byteLength).toBe(limit)
+  expect(data[limit - 1]).toBe(255)
+  await writeFile(join(work, image), Buffer.alloc(limit + 1))
+  await expect(read(image)).rejects.toMatchObject({ code: 'workbench-works/preview-failed', details: { reason: 'too-large' } })
+})
+
+test('previewFile excludes non-works, indirect paths, other pages and private files', async () => {
+  const { root, service } = await fixture()
+  await seedWork(root, 'alpha', 'alpha', {
+    'notes.html': 'notes', 'data.json': '{}', '首作纪念证书-《星空》.png': 'private', 'vite.config.js': 'config',
+    'private.js': 'const apiKey = "' + 'x'.repeat(20) + '"',
+  })
+  await seedWork(root, 'beta', 'beta', { 'other.js': 'b' })
+  await mkdir(join(root, '作品', 'no-entry'))
+  await writeFile(join(root, '作品', 'no-entry', 'game.js'), 'script')
+  const read = (path: string, folder = 'alpha') => service.previewFile({ sessionId: SESSION, folder, path }, signal)
+  const unsafe = { code: 'workbench-works/preview-failed', details: { reason: 'unsafe' } }
+  for (const path of [
+    '../beta/other.js', '/index.html', './index.html', '..\\beta\\other.js', '%2e%2e/beta/other.js', 'C:/index.html',
+    'notes.html', 'data.json', '首作纪念证书-《星空》.png', 'vite.config.js', 'private.js', 'node_modules/lib/index.js',
+  ]) await expect(read(path)).rejects.toMatchObject(unsafe)
+  await expect(read('index.html', '../alpha')).rejects.toMatchObject(unsafe)
+  await expect(read('game.js', 'no-entry')).rejects.toMatchObject({ details: { reason: 'missing' } })
+  await expect(read('missing.png')).rejects.toMatchObject({ details: { reason: 'missing' } })
+})
+
+test('previewFile rejects linked works, directories and files', async () => {
+  const { root, service } = await fixture()
+  const work = await seedWork(root, 'alpha', 'alpha')
+  const outside = await seedWork(root, 'other', 'other', { 'sprite.png': 'unrelated' })
+  const read = (folder: string, path: string) => service.previewFile({ sessionId: SESSION, folder, path }, signal)
+  const unsafe = { code: 'workbench-works/preview-failed', details: { reason: 'unsafe' } }
+  const kind = process.platform === 'win32' ? 'junction' : 'dir'
+  await symlink(outside, join(root, '作品', 'alias'), kind)
+  await symlink(outside, join(work, 'linked'), kind)
+  await expect(read('alias', 'index.html')).rejects.toMatchObject(unsafe)
+  await expect(read('alpha', 'linked/sprite.png')).rejects.toMatchObject(unsafe)
+  await link(join(outside, 'sprite.png'), join(work, 'hard.png'))
+  await expect(read('alpha', 'hard.png')).rejects.toMatchObject(unsafe)
+  if (process.platform !== 'win32') {
+    await symlink(join(outside, 'index.html'), join(work, 'linked.js'))
+    await expect(read('alpha', 'linked.js')).rejects.toMatchObject(unsafe)
+  }
+})
+
+test('previewFile requires a session workspace and honors cancellation before accessing it', async () => {
+  const { service, scopeOf } = await fixture({ scope: false })
+  const request = { sessionId: SESSION, folder: 'alpha', path: 'index.html' }
+  const stopped = AbortSignal.abort()
+  await expect(service.previewFile(request, stopped)).rejects.toBe(stopped.reason)
+  expect(scopeOf).not.toHaveBeenCalled()
+  await expect(service.previewFile(request, signal)).rejects.toMatchObject({ code: 'workbench-works/no-workspace' })
 })
 
 test('rename moves the folder and rewrites the page title', async () => {

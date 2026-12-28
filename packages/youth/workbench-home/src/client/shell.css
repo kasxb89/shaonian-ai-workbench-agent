@@ -1,6 +1,7 @@
-/* Portalled menus and dialogs inherit from body. The illustrated workbench
-   keeps light controls when the surrounding conversation uses dark mode. */
+/* The youth conversation keeps the welcome palette after the first message.
+   Portals and other apps still follow their own appearance settings. */
 html body:not([data-ds-dark-theme]),
+[data-navigation-top] [data-conversation-root],
 [data-workbench='home'],
 [data-workbench-library] {
   color-scheme: light;
@@ -61,7 +62,8 @@ html body:not([data-ds-dark-theme]),
 
 /* Code, files and message bubbles share the same blue tint. Leave syntax,
    warning and diff colours to their theme-specific renderers. */
-html body:not([data-ds-dark-theme]) {
+html body:not([data-ds-dark-theme]),
+[data-navigation-top] [data-conversation-root] {
   --dsw-specific-bubble: var(--wb-selection);
   --dsw-specific-bubble-highlight: color-mix(in srgb, var(--wb-blue) 19%, var(--wb-panel));
   --dsw-alias-markdown-code-block: var(--wb-bg);

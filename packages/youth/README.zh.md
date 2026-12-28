@@ -23,6 +23,7 @@ kind: "package-group"
 
 | 包 | 职责 |
 |---|---|
+| [`studio-generation`](studio-generation/README.zh.md) | 使用当前会话模型，根据一句话生成原创角色、场景、动作路线和音效 |
 | [`workbench-home`](workbench-home/README.zh.md) | 顶栏导航、工作台首页、创作方向预览、创作步骤、可编辑草稿、作品库和「我的发布」 |
 | [`workbench-works`](workbench-works/README.zh.md) | 管理本地作品、导入示例模板、发布作品快照和撤销发布的 Host 服务 |
 

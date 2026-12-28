@@ -23,6 +23,7 @@ The [workspace subsystem](../../docs/subsystems/workspace.md) documents how the 
 
 | Package | Role |
 |---|---|
+| [`studio-generation`](studio-generation/README.md) | Creates original artwork, motion paths and sound effects from a short prompt using the selected session model |
 | [`workbench-home`](workbench-home/README.md) | Top navigation, workbench home, activity previews, creation steps, editable drafts, the project library and My publications |
 | [`workbench-works`](workbench-works/README.md) | Host service for managing local projects, importing starter examples, publishing snapshots and withdrawing them |
 

@@ -1,0 +1,269 @@
+.controls {
+  --controls-accent: color-mix(in srgb, var(--wb-blue) 7%, var(--wb-panel));
+  container: controls / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 20px;
+  font-size: 15px;
+  line-height: 1.42;
+  color: var(--wb-ink);
+  overflow-wrap: anywhere;
+}
+
+.controls :is(button, input) {
+  box-sizing: border-box;
+  min-height: 44px;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--wb-blue);
+  font: inherit;
+  color: inherit;
+}
+
+.controls button,
+.word input {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--wb-line);
+  background-color: var(--wb-panel);
+  color: var(--wb-ink);
+  padding: 6px 8px;
+  font-weight: 500;
+  white-space: normal;
+}
+
+.controls button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.controls :is(button, input):focus-visible,
+.wheel:focus-within {
+  outline: 2px solid var(--wb-blue);
+  outline-offset: 2px;
+}
+
+.controls button[aria-pressed='true'] {
+  color: var(--wb-blue);
+  background-color: var(--controls-accent);
+  border-color: var(--wb-blue);
+  box-shadow: inset 0 0 0 1px var(--wb-blue);
+}
+
+.controls p {
+  margin: 0;
+  color: var(--wb-muted);
+  font-size: 14px;
+}
+
+.group,
+.parameters,
+.selected {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.controls strong {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.animals,
+.palette,
+.scenes,
+.three {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.animals,
+.palette {
+  grid-template-columns: repeat(auto-fit, minmax(39px, 1fr));
+  gap: 4px;
+}
+
+.animals button {
+  padding: 3px;
+  background-color: var(--wb-bg);
+  border-color: transparent;
+}
+
+.animals img {
+  width: min(100%, 46px);
+  aspect-ratio: 1;
+}
+
+.scenes button {
+  padding: 3px 3px 5px;
+  flex-direction: column;
+  font-size: 14px;
+  gap: 4px;
+}
+
+.art {
+  width: 100%;
+  height: 42px;
+  display: block;
+  border-radius: 9px;
+}
+
+.parameters {
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--wb-line);
+}
+
+.slider,
+.options,
+.heading,
+.used {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.slider > span:first-child,
+.options > strong {
+  flex: 0 0 5.4em;
+  font-weight: 550;
+  font-size: 15px;
+}
+
+.slider input,
+.options button,
+.used button {
+  flex: 1 1 0;
+  width: 0;
+}
+
+.slider input {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.slider .measure {
+  min-width: 4.2em;
+  font-weight: 600;
+  text-align: end;
+  color: var(--wb-blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.options button,
+.palette button {
+  font-size: 14px;
+  padding-inline: 1px;
+}
+
+.palette button {
+  padding-block: 0;
+  background: transparent;
+  border-color: transparent;
+}
+
+.palette button > span,
+.swatch,
+.wheel::before {
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 8%);
+}
+
+.wheel {
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.wheel::before {
+  content: '';
+  background: radial-gradient(circle, white 0 30%, transparent 33%), conic-gradient(#ff6868,#ecce54,#45caad,#398bfe,#b196fb,#ff6868);
+}
+
+.wheel input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.selected {
+  border-radius: 18px;
+  padding: 12px;
+  background: var(--controls-accent);
+}
+
+.selected .heading {
+  justify-content: space-between;
+}
+
+.selected .clear {
+  color: var(--wb-blue);
+  background: transparent;
+  border-color: transparent;
+  flex-shrink: 0;
+  padding-inline: 2px;
+}
+
+.word {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.word input {
+  padding-inline: 12px;
+}
+
+.word .apply {
+  background: var(--wb-blue);
+  border-color: transparent;
+  color: white;
+  padding-inline: 14px;
+}
+
+.controls button:disabled {
+  opacity: .48;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .controls button:enabled:hover {
+    border-color: var(--wb-blue);
+    color: var(--wb-blue);
+    background-color: var(--controls-accent);
+  }
+}
+
+@container controls (width < 300px) {
+  .animals,
+  .palette {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .options,
+  .used {
+    flex-wrap: wrap;
+  }
+
+  .options > strong {
+    flex-basis: 100%;
+  }
+
+  .three button {
+    padding-inline: 3px;
+  }
+}

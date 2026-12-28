@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/youth/studio-generation/README.md
+/:
+  en: 958103159fc72e9e
+  zh: db3308743761ff1d
+/deepseek-ai-dsh-studio-generation:
+  en: d0d87e2c9719acc7
+  zh: 12ff8fb74606d5eb
+/deepseek-ai-dsh-studio-generation/summary:
+  en: f5dfeacb56577249
+  zh: 9a19809ae69ba3d6
+/deepseek-ai-dsh-studio-generation/table-of-contents:
+  en: 4e53164159b5ce41
+  zh: 89582dc0294d0776
+/deepseek-ai-dsh-studio-generation/use-this-package:
+  en: 2876a1fb01b78a19
+  zh: 85d333f6f5ecef6b
+/deepseek-ai-dsh-studio-generation/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/deepseek-ai-dsh-studio-generation/model-experience/creative-studio-request:
+  en: 92b9170538253a72
+  zh: 68ecf901e66f2b1b
+/deepseek-ai-dsh-studio-generation/model-experience/creative-studio-request/what-the-model-sees:
+  en: 98d6c34791945db3
+  zh: eb1bc3f3a64a37c1
+/deepseek-ai-dsh-studio-generation/model-experience/creative-studio-request/token-effect:
+  en: d2bfd32177a5519a
+  zh: 27902693387bb13b
+/deepseek-ai-dsh-studio-generation/model-experience/creative-studio-request/kv-cache-effect:
+  en: a922b80df54cec14
+  zh: 626c545e0b9a8a4e
+/deepseek-ai-dsh-studio-generation/known-limitations-and-deferred-work:
+  en: 390c7d240be27188
+  zh: 7bf9b09a58d354c2
+/deepseek-ai-dsh-studio-generation/known-limitations-and-deferred-work/dev-note:
+  en: de882c83336e0200
+  zh: 78126e2db88996c8

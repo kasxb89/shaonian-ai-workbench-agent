@@ -25,6 +25,7 @@ export interface PublicationState {
 /** Commands shared by the local works gallery and the published works view. */
 export interface PublicationActions {
   refresh: () => void
+  publish: (request: Extract<Action, { kind: 'publish' }>) => void
   show: (action: Action) => void
   dismiss: () => void
   submit: () => void
@@ -64,6 +65,12 @@ export class PublicationStore {
   /** Stable command handlers for both workbench galleries. */
   readonly actions: PublicationActions = {
     refresh: () => { void this.refresh() },
+    publish: (request) => {
+      const before = this.state.getSnapshot()
+      if (!this.sessionId || before.busy || before.action || before.phase !== 'ready') return
+      this.actions.show(request)
+      void this.submit()
+    },
     show: (action) => {
       const before = this.state.getSnapshot()
       if (this.sessionId && !before.busy) this.state.set({ ...before, action, failure: null })
@@ -113,7 +120,10 @@ export class PublicationStore {
     const remaining = before.items.filter(row => row.id !== (action.kind === 'unpublish' ? action.publication.id : item?.id))
     const next = empty()
     this.state.set(item
-      ? { ...next, phase: 'ready', items: [item, ...remaining], action: { kind: 'share', publication: item } }
+      ? {
+        ...next, phase: 'ready', items: [item, ...remaining],
+        action: { kind: 'share', publication: item, certificate: action.kind === 'publish' ? action.certificate : undefined },
+      }
       : { ...next, phase: 'ready', items: remaining })
     if (before.phase !== 'ready') await this.refresh()
   }

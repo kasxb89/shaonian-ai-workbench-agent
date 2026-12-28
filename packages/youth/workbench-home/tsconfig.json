@@ -15,6 +15,9 @@
       "path": "../../client/ui-renderer"
     },
     {
+      "path": "../../client/ui-settings/tsconfig.client.json"
+    },
+    {
       "path": "../../client/ui-slots"
     },
     {
@@ -25,6 +28,9 @@
     },
     {
       "path": "../../client/ui-conversation/tsconfig.client.json"
+    },
+    {
+      "path": "../../client/ui-file-actions"
     },
     {
       "path": "../../client/locale/tsconfig.client.json"
@@ -46,6 +52,9 @@
     },
     {
       "path": "../../util/workspace-path"
+    },
+    {
+      "path": "../studio-generation"
     },
     {
       "path": "../workbench-works"

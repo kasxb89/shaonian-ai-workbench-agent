@@ -5,7 +5,7 @@
  * @module @deepseek-ai/dsh-workbench-works
  */
 import { readFileSync, type Dirent } from 'node:fs'
-import { mkdir, open, readdir, readFile, rename as renameEntry, rm, stat, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, open, readdir, readFile, rename as renameEntry, rm, stat, writeFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
@@ -13,11 +13,11 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { Remote, RemoteError, remoteErrorOf, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type {} from '@deepseek-ai/dsh-api-workspace-files'
 import { EXAMPLE_TEMPLATES } from './templates.ts'
-import { collectPublishFiles, type PublishLimits } from './publish-files.ts'
+import { collectPublishFiles, PublishFilesError, readPreviewFile, saveStudioEntry, type PublishLimits } from './publish-files.ts'
 import { Publisher } from './publisher.ts'
 import type {
   WorkExampleRequest, WorkExampleResult, WorkRenameRequest, WorkRemoveRequest, WorkbenchWorkEntry, WorksList, WorksListRequest,
-  WorkPublication, WorkPublishRequest, WorkUnpublishRequest,
+  WorkPreviewFile, WorkPreviewRequest, WorkPublication, WorkPublishRequest, WorkStudioRequest, WorkUnpublishRequest,
 } from './types.ts'
 
 export type * from './types.ts'
@@ -51,14 +51,17 @@ const EXAMPLES_DIRECTORY = '示例'
 const ENTRY_FILE = 'index.html'
 /** Bytes read from an entry page when looking for its title. */
 const TITLE_READ_LIMIT = 32 * 1024
-/** Largest entry page whose `<title>` is rewritten on rename. */
+/** Existing limit for renaming a regular page. */
 const TITLE_REWRITE_LIMIT = 1024 * 1024
+/** Keep generated pages within the studio save and preview limit, including embedded media. */
+const STUDIO_ENTRY_LIMIT = 2 * 1024 * 1024
+const STUDIO_MARKER = '<!--dsh-studio-v1-->'
 /** Longest accepted work name. */
 const NAME_LIMIT = 32
 /** Characters no folder name may carry on the supported desktop filesystems. */
 const RESERVED_NAME_CHARS = /[\\/:*?"<>|\u0000-\u001f]/
-/** File-name prefixes that mark a cover image ahead of other images in the folder. */
-const COVER_HINTS = ['cover', 'preview', 'screenshot', 'thumb', 'thumbnail']
+/** Explicit fallback cover names in priority order. */
+const COVER_HINTS = ['cover', '封面', '封面图', 'preview', '预览', '预览图', 'screenshot', '截图', 'thumbnail', '缩略图', 'thumb']
 /** Extensions treated as a work cover image. */
 const IMAGE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.svg', '.avif'])
 
@@ -125,27 +128,35 @@ function escapeTitle(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 }
 
-/** Rewrite the first `<title>` of an entry page to the new name. */
-async function rewriteTitle(entryPath: string, name: string): Promise<void> {
-  const info = await stat(entryPath)
-  if (info.size > TITLE_REWRITE_LIMIT) return
+/** Check the new size before moving the folder so an oversized edit cannot strand a work. */
+async function renamedPage(entryPath: string, name: string): Promise<string | undefined> {
+  const info = await lstat(entryPath)
+  if (!info.isFile() || info.nlink !== 1 || info.size > STUDIO_ENTRY_LIMIT) return
   const html = await readFile(entryPath, 'utf8')
-  if (!/<title[^>]*>[\s\S]*?<\/title>/i.test(html)) return
-  const next = html.replace(/(<title[^>]*>)[\s\S]*?(<\/title>)/i, (_match, opening: string, closing: string) => `${opening}${escapeTitle(name)}${closing}`)
-  await writeFile(entryPath, next, 'utf8')
+  const studio = html.includes(STUDIO_MARKER)
+  if (!studio && info.size > TITLE_REWRITE_LIMIT) return
+  const escaped = escapeTitle(name)
+  let next = html.replace(/(<title[^>]*>)[\s\S]*?(<\/title>)/i, (_match, opening: string, closing: string) => opening + escaped + closing)
+  if (studio) {
+    next = next.replace(/<h1 data-studio-title>[^<]*<\/h1>/u, () => '<h1 data-studio-title>' + escaped + '</h1>')
+    if (Buffer.byteLength(next) > STUDIO_ENTRY_LIMIT) {
+      throw new RemoteError('workbench-works/invalid-name', 'The name would exceed the studio page size limit', { name })
+    }
+  }
+  return next === html ? undefined : next
 }
 
-/** Pick the cover image of a work folder: a hinted name first, then the first image name. */
+/** Only use named covers, including numbered or suffixed variants such as thumb-a.png. */
 function pickCover(names: readonly string[]): string | undefined {
   const images = names
     .filter(name => IMAGE_EXTENSIONS.has(extnameLower(name)))
     .sort((a, b) => a.localeCompare(b))
-  if (images.length === 0) return undefined
+    .map(name => ({ name, hint: basenameWithoutExtension(name).toLowerCase().split(/[\s._0-9-]/, 1)[0] }))
   for (const hint of COVER_HINTS) {
-    const match = images.find(name => basenameWithoutExtension(name).toLowerCase().startsWith(hint))
-    if (match !== undefined) return match
+    const match = images.find(image => image.hint === hint)
+    if (match !== undefined) return match.name
   }
-  return images[0]
+  return undefined
 }
 
 /** Lowercased extension of a file name, including the dot. */
@@ -239,6 +250,48 @@ export default class WorkbenchWorks extends TypertRemoteService {
     if (path && !publishToken) throw new Error('workbench-works: the publishing credential file is empty')
     this.publisher = new Publisher({ ...options, publishToken })
     this.limits = { maxBytes: options.publishMaxBytes, maxFiles: options.publishMaxFiles }
+  }
+
+  /**
+   * Read one static asset for a local preview without contacting the publisher.
+   * @param request - Session, work folder and work-relative asset path.
+   * @param signal - Caller cancellation.
+   * @returns Complete bytes for the entry page, script, stylesheet or image.
+   */
+  @Remote({ resources: { session: (request: WorkPreviewRequest) => request.sessionId } })
+  async previewFile(request: WorkPreviewRequest, signal: AbortSignal): Promise<WorkPreviewFile> {
+    signal.throwIfAborted()
+    const { worksRoot } = await this.locationOf(request.sessionId, signal)
+    try {
+      const data = await readPreviewFile(worksRoot, request.folder, request.path, signal)
+      return { data }
+    } catch (error) {
+      signal.throwIfAborted()
+      let reason: 'unsafe' | 'too-large' | 'missing' | 'failed' = 'failed'
+      if (error instanceof PublishFilesError) reason = error.reason
+      else if (isMissing(error)) reason = 'missing'
+      throw new RemoteError('workbench-works/preview-failed', 'Could not read this preview file', { reason }, { cause: error })
+    }
+  }
+
+  /**
+   * Save one studio page locally without publishing it.
+   * @param request - Session, work folder, edited page and optional previous entry.
+   * @param signal - Caller cancellation.
+   * @returns The committed gallery entry.
+   */
+  @Remote({ resources: { session: (request: WorkStudioRequest) => request.sessionId } })
+  async saveStudio(request: WorkStudioRequest, signal: AbortSignal): Promise<WorkbenchWorkEntry> {
+    const { worksRoot } = await this.locationOf(request.sessionId, signal)
+    try {
+      await saveStudioEntry(worksRoot, request, signal)
+      return await this.requireWork(worksRoot, request.folder)
+    } catch (error) {
+      signal.throwIfAborted()
+      if (error instanceof RemoteError && error.code === 'workbench-works/studio-failed') throw error
+      const reason = error instanceof PublishFilesError ? 'invalid' : 'failed'
+      throw new RemoteError('workbench-works/studio-failed', 'Could not save the local work', { reason }, { cause: error })
+    }
   }
 
   /**
@@ -346,24 +399,24 @@ export default class WorkbenchWorks extends TypertRemoteService {
   async rename(request: WorkRenameRequest, signal: AbortSignal): Promise<WorkbenchWorkEntry> {
     signal.throwIfAborted()
     const location = await this.locationOf(request.sessionId, signal)
-    await this.requireWork(location.worksRoot, request.folder)
+    const work = await this.requireWork(location.worksRoot, request.folder)
     const name = cleanName(request.name)
+    const target = join(location.worksRoot, name)
     if (name !== request.folder) {
-      const target = join(location.worksRoot, name)
       const caseOnly = name.toLowerCase() === request.folder.toLowerCase()
       if (!caseOnly) {
         const taken = await pathExists(target)
         if (taken) throw new RemoteError('workbench-works/name-taken', `a work named "${name}" already exists`, { name })
       }
-      try {
-        await renameEntry(join(location.worksRoot, request.folder), target)
-      } catch (error) {
-        throw ioFailure('rename', error)
-      }
     }
     try {
-      await rewriteTitle(join(location.worksRoot, name, ENTRY_FILE), name)
+      const page = await renamedPage(work.entryPath, name)
+      signal.throwIfAborted()
+      if (name !== request.folder) await renameEntry(join(location.worksRoot, request.folder), target)
+      if (page !== undefined) await writeFile(join(target, ENTRY_FILE), page, 'utf8')
     } catch (error) {
+      signal.throwIfAborted()
+      if (remoteErrorOf(error)) throw error
       throw ioFailure('rename', error)
     }
     return await this.requireWork(location.worksRoot, name)

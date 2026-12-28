@@ -1,0 +1,150 @@
+.detective {
+  container: detective / inline-size;
+  --test-tint: color-mix(in srgb, var(--wb-blue) 6%, var(--wb-panel));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--wb-ink);
+  line-height: 1.55;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detective .heading,
+.detective .problem {
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 700;
+  margin: 0;
+}
+
+.detective .problem {
+  margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid var(--wb-line);
+}
+
+.detective p {
+  margin: 0;
+}
+
+.note,
+.detail {
+  color: var(--wb-muted);
+  font-size: 14px;
+}
+
+.players,
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.actions {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.detective :is(.player, .choice, .action, .link) {
+  appearance: none;
+  cursor: pointer;
+  border-radius: 12px;
+  border: 1px solid var(--wb-line);
+  color: inherit;
+  background: var(--wb-panel);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 550;
+  min-height: 44px;
+  min-width: 0;
+  padding: 7px 3px;
+  touch-action: manipulation;
+}
+
+.detective .player {
+  display: flex;
+  align-items: center;
+  padding: 9px;
+  gap: 8px;
+  text-align: start;
+}
+
+.player .detail {
+  display: block;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.face {
+  width: min(40px, 13cqw);
+  flex: none;
+}
+
+.detective :is(.player, .choice, .action, .link):disabled {
+  cursor: default;
+  opacity: .5;
+}
+
+.detective .choice[aria-pressed='true'],
+.detective .player[data-playing='true'] {
+  opacity: 1;
+  background: var(--test-tint);
+  color: var(--wb-blue);
+  border-color: var(--wb-blue);
+}
+
+.detective .action {
+  background: var(--test-tint);
+  color: var(--wb-blue);
+  border-color: transparent;
+}
+
+.detective .action[aria-pressed='true'] {
+  color: var(--wb-panel);
+  background: var(--wb-blue);
+}
+
+.detective .link {
+  background: transparent;
+  border: 0;
+  color: var(--wb-blue);
+  text-align: start;
+  margin: 0 0 -5px;
+  padding-inline: 0;
+  display: block;
+}
+
+.detective .tip {
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: var(--test-tint);
+  font-size: 14px;
+}
+
+.tip p { margin-top: 4px; }
+.results { padding-inline-start: 18px; margin: 5px 0 0; }
+.slider { display: grid; gap: 6px; }
+.slider input { width: 100%; min-height: 36px; accent-color: var(--wb-blue); margin: 0; }
+.detective :focus-visible { outline: 3px solid var(--wb-blue); outline-offset: 2px; }
+
+@media (hover: hover) {
+  .detective :is(.player, .choice, .action):enabled:hover { border-color: var(--wb-blue); }
+  .detective .link:hover { text-decoration: underline; }
+}
+
+@container detective (width < 268px) {
+  .detective .player { flex-direction: column; text-align: center; padding: 6px 3px; gap: 4px; }
+  .detective :is(.choice, .action) { font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .player[data-playing='true'] .face { animation: inspection .75s ease-in-out infinite alternate; }
+}
+
+@keyframes inspection {
+  from { transform: rotate(-9deg); }
+  to { transform: rotate(9deg); }
+}

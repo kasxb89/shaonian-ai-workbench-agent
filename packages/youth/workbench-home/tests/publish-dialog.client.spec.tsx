@@ -1,14 +1,27 @@
 // @vitest-environment jsdom
 /** Public changes require confirmation, and a successful result shares one URL. */
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { QRCodeSVG } from 'qrcode.react'
 import type { WorkPublication } from '@deepseek-ai/dsh-workbench-works/types'
 import { PublishDialog, type PublishDialogProps } from '../src/client/PublishDialog.tsx'
+import { drawCreationCertificate } from '../src/client/creation-certificate.ts'
+import { printCertificate } from '../src/client/print-certificate.ts'
 import { zh } from '../src/client/locales.ts'
+
+vi.mock('../src/client/creation-certificate.ts', () => ({ drawCreationCertificate: vi.fn() }))
+vi.mock('../src/client/print-certificate.ts', () => ({ printCertificate: vi.fn() }))
+
+beforeEach(() => {
+  // jsdom has no native 2D context for the hidden QR canvas.
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+})
 
 afterEach(() => {
   cleanup()
+  vi.mocked(drawCreationCertificate).mockReset()
+  vi.mocked(printCertificate).mockReset()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -23,11 +36,13 @@ const publication: WorkPublication = {
   publishedAt: 1,
   fileCount: 3,
 }
-const publish = { kind: 'publish', title: publication.title, folder: publication.folder, updating: false } as const
+const certificate = { student: '小禾', title: '星空漫游' }
+const publish = { kind: 'publish', title: publication.title, folder: publication.folder, updating: false, certificate } as const
 const button = (name: string) => screen.getByRole('button', { name })
 
 function mount(action: PublishDialogProps['action']) {
-  const props = { action, t, busy: false, failure: null, submit: vi.fn(), dismiss: vi.fn() }
+  const saveCertificate = vi.fn<PublishDialogProps['saveCertificate']>().mockResolvedValue('saved')
+  const props = { action, t, busy: false, failure: null, submit: vi.fn(), dismiss: vi.fn(), saveCertificate }
   const view = render(<PublishDialog {...props} />)
   return {
     ...props,
@@ -56,8 +71,73 @@ it('explains replacements and shows an actionable error without losing the updat
   expect(screen.getByText(/替换线上内容/)).toBeTruthy()
   view.update({ failure: 'too-large' })
   expect(screen.getByRole('alert').textContent).toBe(zh['publication.error.too-large'])
+  expect(screen.queryByRole('img', { name: zh['certificate.preview'] })).toBeNull()
+  expect(screen.queryByRole('button', { name: '保存高清证书' })).toBeNull()
+  expect(drawCreationCertificate).not.toHaveBeenCalled()
   fireEvent.click(button('确认更新'))
   expect(view.submit).toHaveBeenCalledOnce()
+})
+
+it('prints the local names and verified publication date and saves edited PNGs without republishing', async () => {
+  const view = mount(publish)
+  view.update({ action: { kind: 'share', publication, certificate } })
+  const student = screen.getByRole<HTMLInputElement>('textbox', { name: '孩子姓名' })
+  const title = screen.getByRole<HTMLInputElement>('textbox', { name: '作品名称' })
+  const preview = screen.getByRole<HTMLCanvasElement>('img', { name: zh['certificate.preview'] })
+  const output = new Blob(['png'], { type: 'image/png' })
+  const encode = vi.spyOn(preview, 'toBlob').mockImplementation((callback) => { callback(output) })
+  expect(student.value).toBe(certificate.student)
+  expect(title.value).toBe(certificate.title)
+  expect(button('保存高清证书').hasAttribute('disabled')).toBe(true)
+  const template = screen.getByAltText('')
+  fireEvent.load(template)
+  const fields = { ...certificate, publishedAt: publication.publishedAt, qr: document.querySelector('canvas[hidden]') }
+  expect(drawCreationCertificate).toHaveBeenLastCalledWith(preview, template, fields)
+  fireEvent.click(button('保存高清证书'))
+  expect(button('正在保存…').hasAttribute('disabled')).toBe(true)
+  expect((await screen.findByRole('status')).textContent).toBe(zh['certificate.saved'])
+  expect(encode).toHaveBeenCalledWith(expect.any(Function), 'image/png')
+  expect(view.saveCertificate).toHaveBeenCalledWith(output, '首作纪念证书-《星空漫游》.png')
+  fireEvent.change(student, { target: { value: '小晴' } })
+  fireEvent.change(title, { target: { value: '蓝天/星河' } })
+  expect(screen.queryByRole('status')).toBeNull()
+  expect(drawCreationCertificate).toHaveBeenLastCalledWith(preview, template, { ...fields, student: '小晴', title: '蓝天/星河' })
+  fireEvent.click(button('打印证书'))
+  expect(printCertificate).toHaveBeenCalledExactlyOnceWith(preview)
+  view.saveCertificate.mockResolvedValueOnce('requested')
+  fireEvent.click(button('保存高清证书'))
+  expect((await screen.findByRole('status')).textContent).toBe(zh['certificate.requested'])
+  expect(view.saveCertificate).toHaveBeenLastCalledWith(output, '首作纪念证书-《蓝天-星河》.png')
+  expect(screen.getByRole('link', { name: '打开作品' }).getAttribute('href')).toBe(publication.url)
+  expect(view.submit).not.toHaveBeenCalled()
+})
+
+it('requires a name when reopening a link and lets the user retry a failed template or PNG', async () => {
+  const view = mount({ kind: 'share', publication })
+  fireEvent.error(screen.getByAltText(''))
+  expect(screen.getByRole('alert').textContent).toBe(zh['certificate.previewFailed'])
+  expect(screen.getByText(publication.url)).toBeTruthy()
+  fireEvent.click(button(zh['works.retry']))
+  fireEvent.load(screen.getByAltText(''))
+  const student = screen.getByRole<HTMLInputElement>('textbox', { name: '孩子姓名' })
+  expect(student.value).toBe('')
+  expect(screen.getByDisplayValue(publication.title)).toBeTruthy()
+  expect(button('保存高清证书').hasAttribute('disabled')).toBe(true)
+  fireEvent.change(student, { target: { value: '小星' } })
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob')
+    .mockImplementationOnce((callback) => { callback(null) })
+    .mockImplementationOnce((callback) => { callback(new Blob(['png'], { type: 'image/png' })) })
+  fireEvent.click(button('保存高清证书'))
+  expect((await screen.findByRole('alert')).textContent).toBe(zh['certificate.saveFailed'])
+  expect(view.saveCertificate).not.toHaveBeenCalled()
+  view.saveCertificate.mockResolvedValueOnce('cancelled')
+  fireEvent.click(button('保存高清证书'))
+  expect(await screen.findByRole('button', { name: '保存高清证书' })).toBeTruthy()
+  expect(view.saveCertificate).toHaveBeenCalledOnce()
+  expect(screen.queryByRole('status')).toBeNull()
+  expect(screen.queryByRole('alert')).toBeNull()
+  expect(student.value).toBe('小星')
+  expect(view.submit).not.toHaveBeenCalled()
 })
 
 it('shares the same verified URL in the QR code, external link and clipboard without another request', async () => {

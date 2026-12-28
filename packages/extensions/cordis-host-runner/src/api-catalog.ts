@@ -5401,6 +5401,19 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     ],
   },
   {
+    key: 'studioGeneration',
+    summary: 'Host service backing the studioGeneration Remote namespace.',
+    description: 'Host service backing the studioGeneration Remote namespace.',
+    methods: [
+      {
+        signature: '@Remote({ resources: { session: (request: StudioGenerateRequest) => request.sessionId } }) async generate(request: StudioGenerateRequest, signal: AbortSignal): Promise<StudioGenerateResult>',
+        description: 'Generate one complete, validated set without entering the conversation or changing the project.',
+        parameters: [{ name: 'request', description: 'Active Session and the child\'s short description.' }, { name: 'signal', description: 'Caller cancellation.' }],
+        returns: 'Requested assets and the responding model id.',
+      },
+    ],
+  },
+  {
     key: 'subagentModelSelection',
     summary: 'Host settings owner whose current value authorizes explicit child routes and names the default child route in every Session.',
     description: 'Host settings owner whose current value authorizes explicit child routes and names the default child route in every Session.',
@@ -6331,6 +6344,18 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
     summary: 'Host `workbenchWorks` Remote service.',
     description: 'Host `workbenchWorks` Remote service.',
     methods: [
+      {
+        signature: '@Remote({ resources: { session: (request: WorkPreviewRequest) => request.sessionId } }) async previewFile(request: WorkPreviewRequest, signal: AbortSignal): Promise<WorkPreviewFile>',
+        description: 'Read one static asset for a local preview without contacting the publisher.',
+        parameters: [{ name: 'request', description: 'Session, work folder and work-relative asset path.' }, { name: 'signal', description: 'Caller cancellation.' }],
+        returns: 'Complete bytes for the entry page, script, stylesheet or image.',
+      },
+      {
+        signature: '@Remote({ resources: { session: (request: WorkStudioRequest) => request.sessionId } }) async saveStudio(request: WorkStudioRequest, signal: AbortSignal): Promise<WorkbenchWorkEntry>',
+        description: 'Save one studio page locally without publishing it.',
+        parameters: [{ name: 'request', description: 'Session, work folder, edited page and optional previous entry.' }, { name: 'signal', description: 'Caller cancellation.' }],
+        returns: 'The committed gallery entry.',
+      },
       {
         signature: '@Remote({ resources: { session: (request: WorksListRequest) => request.sessionId } }) async publications(request: WorksListRequest, signal: AbortSignal): Promise<WorkPublication[]>',
         description: 'List the published snapshots for the active workspace, newest first.',
@@ -13481,6 +13506,22 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export type StreamChunk = {\n    type: \'block-start\';\n    index: number;\n    blockType: ContentBlockType;\n} | {\n    type: \'text-delta\';\n    index: number;\n    text: string;\n} | {\n    type: \'reasoning-delta\';\n    index: number;\n    text: string;\n} | {\n    type: \'tool-call-delta\';\n    index: number;\n    id: ToolCallId;\n    name?: string;\n    argumentsDelta: string;\n} | {\n    type: \'block-end\';\n    index: number;\n    block: ContentBlock;\n} | {\n    type: \'usage\';\n    usage: TokenUsage;\n} | {\n    type: \'finish\';\n    reason: FinishReason;\n    replayState?: ReplayEnvelope;\n    requestId?: ProviderRequestId;\n    traceId?: ProviderTraceId;\n};',
   },
   {
+    name: 'StudioGeneratePart',
+    declaration: 'export interface StudioGeneratePart {\n    readonly kind: StudioPartKind;\n    readonly name: string;\n    readonly source: string;\n}',
+  },
+  {
+    name: 'StudioGenerateRequest',
+    declaration: 'export interface StudioGenerateRequest {\n    readonly sessionId: SessionId;\n    readonly prompt: string;\n    readonly kind: StudioPartKind | \'all\';\n    readonly language: \'zh\' | \'en\';\n}',
+  },
+  {
+    name: 'StudioGenerateResult',
+    declaration: 'export interface StudioGenerateResult {\n    readonly parts: StudioGeneratePart[];\n    readonly model: string;\n}',
+  },
+  {
+    name: 'StudioPartKind',
+    declaration: 'export type StudioPartKind = \'image\' | \'scene\' | \'path\' | \'audio\';',
+  },
+  {
     name: 'SubagentActivation',
     declaration: 'export interface SubagentActivation {\n    readonly childId: SessionId;\n    readonly name: string;\n    readonly messageId?: MessageId;\n    readonly result: Promise<SubagentResult>;\n    dispose(): Promise<void>;\n}',
   },
@@ -14585,6 +14626,14 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface WorkingDirectoryHost {\n    readonly id: string;\n    readonly cwd: string;\n}',
   },
   {
+    name: 'WorkPreviewFile',
+    declaration: 'export interface WorkPreviewFile {\n    readonly data: Uint8Array;\n}',
+  },
+  {
+    name: 'WorkPreviewRequest',
+    declaration: 'export interface WorkPreviewRequest {\n    readonly sessionId: SessionId;\n    readonly folder: string;\n    readonly path: string;\n}',
+  },
+  {
     name: 'WorkPublication',
     declaration: 'export interface WorkPublication {\n    readonly id: string;\n    readonly folder: string;\n    readonly title: string;\n    readonly url: string;\n    readonly publishedAt: number;\n    readonly fileCount: number;\n}',
   },
@@ -14767,6 +14816,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'WorkspaceView',
     declaration: 'export interface WorkspaceView {\n    readonly workspaceId: WorkspaceId;\n    readonly defaultEnvironmentId: EnvironmentId;\n    readonly path: string;\n    readonly title: string;\n    readonly sessionIds: readonly SessionId[];\n    readonly createdAt: string;\n    readonly updatedAt: string;\n}',
+  },
+  {
+    name: 'WorkStudioRequest',
+    declaration: 'export interface WorkStudioRequest {\n    readonly sessionId: SessionId;\n    readonly folder: string;\n    readonly html: string;\n    readonly original?: string;\n}',
   },
   {
     name: 'WorktreeBaseBranch',

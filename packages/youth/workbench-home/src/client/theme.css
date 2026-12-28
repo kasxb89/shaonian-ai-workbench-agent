@@ -40,7 +40,7 @@ body {
   visibility: var(--wb-content-visibility, inherit);
 }
 
-[data-navigation-top]:has([data-welcome]):not(:has([data-workbench-library]:not([hidden]))) {
+[data-navigation-top]:has([data-welcome], [data-conversation-root]:not([data-phase='hero'])):not(:has([data-workbench-library]:not([hidden]))) {
   --wb-header-bg: var(--wb-panorama) var(--wb-panorama-position) 0 / var(--wb-panorama-width) var(--wb-panorama-height) no-repeat;
   --wb-header-shadow: none;
 }
@@ -63,6 +63,17 @@ body {
 }
 
 [data-workbench='session'] { display: contents; }
+
+/* Keep the panorama aligned with the fixed navigation. Fade to the composer
+   base behind messages, including when restoring a saved conversation. */
+[data-navigation-top] [data-conversation-root]:not([data-phase='hero']) {
+  --wb-chat-sky: calc(var(--wb-panorama-height) - var(--dsh-navigation-height));
+  background:
+    linear-gradient(#ffffff52, #ffffffad 38%, var(--wb-panel)) top / 100% var(--wb-chat-sky) no-repeat,
+    var(--wb-panorama) var(--wb-panorama-position) calc(-1 * var(--dsh-navigation-height))
+      / var(--wb-panorama-width) var(--wb-panorama-height) no-repeat,
+    var(--wb-panel);
+}
 
 [data-workbench='home'] {
   --wb-composer-inset: clamp(18px, 4.6vw, 68px);
@@ -164,13 +175,18 @@ body {
     --wb-composer-top: 292px;
   }
   [data-navigation-top] { --wb-header-bg: #f7fbff; }
-  [data-navigation-top]:has([data-welcome]):not(:has([data-workbench-library]:not([hidden]))) {
+  [data-navigation-top]:has([data-welcome], [data-conversation-root]:not([data-phase='hero'])):not(:has([data-workbench-library]:not([hidden]))) {
     --wb-header-bg: #edf7ff;
   }
   [data-workbench='home'][data-welcome]::before {
     height: 244px;
     background-size: var(--wb-panorama-width) 100%;
     background-position: var(--wb-panorama-position) top;
+  }
+  [data-navigation-top] [data-conversation-root]:not([data-phase='hero']) {
+    --wb-chat-sky: 244px;
+    background-position: top, var(--wb-panorama-position) top;
+    background-size: 100% var(--wb-chat-sky), var(--wb-panorama-width) var(--wb-chat-sky);
   }
   [data-workbench='home'] { --wb-composer-inset: 12px; }
 }

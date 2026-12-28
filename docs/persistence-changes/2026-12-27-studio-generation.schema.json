@@ -1,0 +1,23 @@
+{
+  "formatVersion": 2,
+  "roots": [
+    {"key":"event:workbench/studio-llm-request","kind":"event","event":"workbench/studio-llm-request","surface":false,"digest":"8741240c1c4165ae8127c07c395cc47469553047d501f7b221912b5f6667b3c9"}
+  ],
+  "types": [],
+  "nodes": {
+    "0657d3ca5ac4e7bf": {"kind":"primitive","type":"number"},
+    "3d81318bd523643a": {"kind":"array","element":"cc2e967cf8ec8cd3"},
+    "4cd48f3e5108bd6e": {"kind":"primitive","type":"string"},
+    "4e44c9118152f682": {"kind":"literal","value":"text"},
+    "4e88776858652856": {"kind":"object","properties":[{"name":"text","type":"4cd48f3e5108bd6e","optional":false},{"name":"type","type":"4e44c9118152f682","optional":false}],"indices":[]},
+    "67d5f73ceae82f52": {"kind":"object","properties":[{"name":"maxTokens","type":"0657d3ca5ac4e7bf","optional":true},{"name":"model","type":"4cd48f3e5108bd6e","optional":false},{"name":"provider","type":"4cd48f3e5108bd6e","optional":false},{"name":"reasoningEffort","type":"4cd48f3e5108bd6e","optional":true},{"name":"stop","type":"93c33d9687613293","optional":true},{"name":"temperature","type":"0657d3ca5ac4e7bf","optional":true}],"indices":[]},
+    "68f44f59e91c4139": {"kind":"literal","value":"user"},
+    "8741240c1c4165ae": {"kind":"object","properties":[{"name":"data","type":"c21e39353e9f0786","optional":false},{"name":"ignorable","type":"dacf3d5f3e4ff619","optional":true},{"name":"seq","type":"0657d3ca5ac4e7bf","optional":false},{"name":"time","type":"0657d3ca5ac4e7bf","optional":false},{"name":"type","type":"a6ef1f6add810984","optional":false}],"indices":[]},
+    "93c33d9687613293": {"kind":"array","element":"4cd48f3e5108bd6e"},
+    "a6ef1f6add810984": {"kind":"literal","value":"workbench/studio-llm-request"},
+    "a91c4e48c82a0287": {"kind":"array","element":"4e88776858652856"},
+    "c21e39353e9f0786": {"kind":"object","properties":[{"name":"config","type":"67d5f73ceae82f52","optional":false},{"name":"messages","type":"3d81318bd523643a","optional":false},{"name":"system","type":"4cd48f3e5108bd6e","optional":false}],"indices":[]},
+    "cc2e967cf8ec8cd3": {"kind":"object","properties":[{"name":"content","type":"a91c4e48c82a0287","optional":false},{"name":"role","type":"68f44f59e91c4139","optional":false}],"indices":[]},
+    "dacf3d5f3e4ff619": {"kind":"literal","value":true}
+  }
+}
